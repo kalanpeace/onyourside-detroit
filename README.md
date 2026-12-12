@@ -8,6 +8,17 @@
 
 [App screenshot](proof/app.png) · [Homeowner plan](proof/plan.png) · [Eight resident questions](USE_CASES.md) · [Live evaluation](proof/eval_results.md) · [Creation receipt](proof/creation_2368.json) · [PDF from that exact download](proof/download_2368.pdf)
 
+## Verify a real form update
+
+A resident can start with a mailed form and fill in details the photo cannot supply. Open **Fill in more fields** and choose **Update my PDF**. The new answers stay local. The app writes a new file and reads back every filled field before exposing the download. It leaves Social Security numbers, declarations and signatures to the resident.
+
+| Official form | Follow-up questions | Browser downloads from fictional cases |
+| --- | --- | --- |
+| 2368 · Principal residence | Daytime phone, co-owner and different mailing address | [Six entries](proof/download_2368.pdf) → [Nine entries](proof/updated_2368.pdf) · [Receipt](proof/updated_2368.json) |
+| 5737 · Property tax relief | Daytime phone, time at the home and mortgage company | [Six entries](proof/sample_filled_5737.pdf) → [Nine entries](proof/updated_5737.pdf) · [Receipt](proof/updated_5737.json) |
+
+Inspect page two after the detachable checklist. Both nine-entry examples came from new live browser runs. The six-entry files are separate baseline runs. The recorded demo shows the original draft step. No forms were signed or submitted.
+
 ## Run locally
 
 Use Python 3.11+, internet access and your own Anthropic and Tavily API keys. From the repository root, enter both keys in the local file.

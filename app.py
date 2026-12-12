@@ -665,9 +665,76 @@ def headline(bill, plan, docs):
     note(limit, "line")
 
 
+def complete_more(document):
+    """Only local PDF generation sees these optional follow-up answers."""
+    from agent.pipeline import prepare_form
+
+    number = document["number"]
+    entries = document.get("entries")
+    if entries is None:
+        return
+    questions = [
+        ("owner_name", "Whose name goes on this form?", 80),
+        ("daytime_phone", "What daytime phone number should the office use?", 20),
+    ]
+    if number == "2368":
+        questions.extend(
+            [
+                ("co_owner", "Is there a co-owner? Enter their name if so.", 80),
+                (
+                    "mailing_address",
+                    "Where should the assessor send mail if different from the home?",
+                    120,
+                ),
+            ]
+        )
+    else:
+        questions.extend(
+            [
+                ("residence_length", "How long have you lived here?", 32),
+                ("mortgage_company", "Which company holds your mortgage, if any?", 72),
+            ]
+        )
+    with st.expander("Fill in more fields", icon=":material/edit_note:"):
+        note(
+            "Only add details you know. These answers stay on this device. Leave Social Security numbers and signatures for the paper form."
+        )
+        with st.form("more_" + number, border=False):
+            answers = {}
+            for key, label, limit in questions:
+                answers[key] = st.text_input(
+                    label, value=entries.get(key) or "", max_chars=limit
+                ).strip()
+            if st.form_submit_button("Update my PDF", type="primary", width="stretch"):
+                if not answers["owner_name"]:
+                    st.warning("Please enter the owner’s name before updating.")
+                    return
+                try:
+                    updated = prepare_form(number, {**entries, **answers})
+                except ValueError as exc:
+                    st.warning(str(exc))
+                except (OSError, RuntimeError, KeyError):
+                    st.warning(
+                        "I couldn’t verify a new PDF. Your earlier draft is still available."
+                    )
+                else:
+                    document.update(updated)
+                    if state.get("result"):
+                        for item in state.result["audit"]["forms"]:
+                            if item["form"] == number:
+                                item["sha256"] = updated["receipt"]["sha256"]
+                    state.updated_pdf = updated["filename"]
+                    st.rerun()
+    if state.get("updated_pdf") == document["filename"]:
+        st.success(
+            f"Your updated PDF has {document['receipt']['filled_count']} verified entries. Review the blanks and sign it yourself."
+        )
+
+
 def downloads(documents):
     for document in documents:
         number = document["number"]
+        complete_more(document)
         label = f"Download filled Form {number} · PDF"
         st.download_button(
             label,

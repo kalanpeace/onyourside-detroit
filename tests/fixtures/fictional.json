@@ -204,5 +204,17 @@
       "Percentage",
       "Parcel Number"
     ]
+  },
+  "follow_up": {
+    "2368": {
+      "co_owner": "Alex Example",
+      "daytime_phone": "3135550100",
+      "mailing_address": "100 Sample Ave, Detroit, MI 48214"
+    },
+    "5737": {
+      "residence_length": "12 years",
+      "mortgage_company": "Example Home Lending",
+      "daytime_phone": "3135550100"
+    }
   }
 }

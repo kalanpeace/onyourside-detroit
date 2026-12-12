@@ -69,10 +69,23 @@ def _fields(fields, number):
         address,
         re.IGNORECASE,
     )
+    phone = _clean(fields.get("daytime_phone"))
+    if phone:
+        if not re.fullmatch(r"[0-9() .+-]+", phone):
+            raise ValueError("Check your daytime phone number.")
+        digits = re.sub(r"\D", "", phone)
+        if len(digits) == 11 and digits.startswith("1"):
+            digits = digits[1:]
+        if len(digits) != 10:
+            raise ValueError("Enter a 10-digit phone number or leave it blank.")
+        phone = f"({digits[:3]}) {digits[3:6]}-{digits[6:]}"
     if number == "2368":
         # PRE line 1 uses "Property ID Number". "Parcel Number" on line 17 refers
         # to another property and must remain empty.
         return {
+            "Number": (phone, 444, 537, 122),
+            "Co Owner": (_clean(fields.get("co_owner")), 50, 514, 195),
+            "Mailing Address": (_clean(fields.get("mailing_address")), 54, 171, 510),
             "Property ID Number": (_clean(fields.get("parcel_id")), 50, 589, 247),
             "Local Unit": ("Detroit" if match else "", 358, 589, 96),
             "County": ("Wayne" if match else "", 473, 589, 96),
@@ -81,6 +94,19 @@ def _fields(fields, number):
         }
     # Widget names (including Treasury's spelling of "Principle") and printable cells.
     return {
+        "Daytime Phone Number": (phone, 402, 548, 160),
+        "Name of Mortgage Company": (
+            _clean(fields.get("mortgage_company")),
+            308,
+            423,
+            245,
+        ),
+        "length of time at this residence": (
+            _clean(fields.get("residence_length")),
+            402,
+            400,
+            160,
+        ),
         "Petitioner's Name": (_clean(fields.get("owner_name")), 42, 548, 346),
         "Property Address of Principal Residence": (
             match[1] if match else address,

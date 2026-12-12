@@ -10,10 +10,10 @@ from pypdf import PdfReader, PdfWriter
 
 from agent.pipeline import ROOT, _verified_keys, prepare_form
 
+EXAMPLES = json.loads((ROOT / "tests/fixtures/fictional.json").read_text())
 DANA = {
-    "owner_name": "Dana Ellis",
-    "property_address": "100 Example Ave, Detroit, MI 48214",
-    "parcel_id": "01000000-01",
+    k: EXAMPLES["bills"]["sample_pre_bill.png"]["printed"][k]
+    for k in ("owner_name", "property_address", "parcel_id")
 }
 EXPECTED = {
     "5737": {
@@ -43,6 +43,27 @@ class ReceiptTests(unittest.TestCase):
         self.assertEqual(path.read_bytes(), doc["data"])
         self.assertEqual(path.stat().st_mode & 0o777, 0o600)
         return doc
+
+    def test_optional_follow_up_answers(self):
+        for number, extra in EXAMPLES["follow_up"].items():
+            base = self.draft(number)
+            updated = self.draft(number, {**DANA, **extra})
+            self.assertEqual(updated["receipt"]["filled_count"], 9)
+            self.assertNotEqual(base["filename"], updated["filename"])
+            self.assertNotEqual(base["receipt"]["sha256"], updated["receipt"]["sha256"])
+            self.assertFalse(updated["receipt"]["submitted"])
+            values = PdfReader(io.BytesIO(updated["data"])).get_form_text_fields()
+            self.assertIn(
+                extra.get("co_owner") or extra["residence_length"], values.values()
+            )
+            self.assertIn(
+                extra.get("mailing_address") or extra["mortgage_company"],
+                values.values(),
+            )
+
+    def test_bad_phone_is_rejected(self):
+        with self.assertRaises(ValueError):
+            prepare_form("2368", {**DANA, "daytime_phone": "invalid"})
 
     def test_both_forms_and_unique_receipts(self):
         for number, expected in EXPECTED.items():

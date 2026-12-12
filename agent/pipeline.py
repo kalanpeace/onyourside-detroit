@@ -112,6 +112,7 @@ def prepare_form(number: str | int, fields: dict) -> dict:
             "number": number,
             "title": title,
             "filename": path.name,
+            "entries": dict(fields),
             "data": content,
             "preview": image,
             "receipt": {

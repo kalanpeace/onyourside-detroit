@@ -17,4 +17,3 @@ dependencies = [
 
 [dependency-groups]
 dev = ["ruff"]
-

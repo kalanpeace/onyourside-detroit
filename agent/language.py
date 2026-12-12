@@ -89,6 +89,7 @@ FORM_GUIDE_LANGUAGES = ("English", "Spanish", "Arabic", "Bengali")
 
 _HOPE_NOTE = (
     "Detroit’s 2026 HOPE application period closed on November 6, 2026. "
+    "The City’s checklist still lists Form 5739. Michigan retired it and put the affirmation in Part 3 of Form 5737. "
     "Call the Detroit Board of Review at (313) 628-0722 to confirm the next filing dates and forms."
 )
 
@@ -154,7 +155,7 @@ FORM_GUIDES = {
             "Michigan combined the former affirmation with Form 5737. "
             "The current form includes ownership and occupancy statements in Part 3."
         ),
-        "who_files_it": "Do not file a separate Form 5739 for a new HOPE application.",
+        "who_files_it": "Michigan retired this separate form. Check the current packet with Detroit’s Board of Review.",
         "steps": [
             {
                 "section": "Old paperwork",

@@ -1,11 +1,16 @@
 """Offline checks for homeowner guides and the fictional vision fixtures."""
 
 import json
+import re
+from io import BytesIO
 from unittest import TestCase
 
 from PIL import Image
+from pypdf import PdfReader
 
 from agent.language import _GUIDE_PROTECT, explain_forms
+from agent.research_detroit import DIRECTORY
+from agent.take_home import build_sheet
 from scripts.generate_sample_bill import NOTICES, ROOT
 
 
@@ -28,7 +33,10 @@ class FormGuides(TestCase):
         self.assertIn("November 6, 2026", current["note"])
         self.assertIn("closed", current["note"])
         self.assertIn("Retired", retired["title"])
-        self.assertIn("Do not file", retired["who_files_it"])
+        self.assertIn("Michigan retired", retired["who_files_it"])
+        for guide in (current, retired):
+            self.assertIn("checklist still lists Form 5739", guide["note"])
+            self.assertIn("Part 3 of Form 5737", guide["note"])
         self.assertIn("5737", retired["what_it_is"])
 
     def test_all_guide_numbers_are_protected_before_translation(self):
@@ -43,6 +51,28 @@ class FormGuides(TestCase):
             explain_forms(["0000"])
         with self.assertRaises(ValueError):
             explain_forms(["5737"], "unsupported")
+
+    def test_helpline_and_printout_do_not_guess_a_phone_menu(self):
+        contact = DIRECTORY["contacts"]["hope"]
+        report = json.loads((ROOT / "proof/sample_action_log.json").read_text())
+        document = build_sheet(report["bill"], report["plan"])
+        page = PdfReader(BytesIO(document)).pages[0].extract_text()
+        self.assertIn(contact["phone"], page)
+        self.assertIn("5739", page)
+        self.assertNotRegex(
+            page + contact["note"], r"(?i)\b(?:option|press|dial)\s+(?:\d|three)\b"
+        )
+
+    def test_walkthrough_and_written_guide_match(self):
+        html = (ROOT / "demo/index.html").read_text()
+        guide = (ROOT / "USE_CASES.md").read_text()
+        titles = re.findall(r"^  title:'([^']+)'", html, re.MULTILINE)
+        self.assertEqual(len(titles), 13)
+        self.assertEqual(titles, re.findall(r"^## \d+\. (.+)$", guide, re.MULTILINE))
+        self.assertEqual(set(re.findall(r"\bfile:(\d+)", html)), set("12345678"))
+        self.assertEqual(
+            len(set(re.findall(r"\(assets/sample_[^)]+\.png\)", guide))), 8
+        )
 
 
 class SyntheticNotices(TestCase):

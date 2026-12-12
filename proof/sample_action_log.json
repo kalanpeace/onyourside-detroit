@@ -15,23 +15,23 @@
   "plan": {
     "hope_exemption_tier": "100%",
     "estimated_annual_savings_dollars": 2575.0,
-    "summary": "You own and live in your home, your reported income falls in the full HOPE income row, and you have an overdue tax balance of $640.",
-    "next_step": "Contact Detroit's Board of Review to ask for the next local HOPE application packet, since this year's HOPE round has closed.",
+    "summary": "You own and live in your Detroit home, your income fits the 2026 full HOPE row for two people, and you have a past-due tax balance.",
+    "next_step": "Contact the Detroit Housing Network to ask for help getting the next local HOPE packet from Detroit's Board of Review and with your past-due taxes.",
     "additional_programs": [
-      "If you are approved for HOPE in a future year, your overdue taxes may be automatically considered for Wayne County's Pay As You Stay program.",
-      "You can ask about the Detroit Tax Relief Fund for help with your overdue property taxes.",
-      "You can ask the Wayne County Treasurer's Office about payment plans for your overdue balance."
+      "If you are approved for HOPE and still have delinquent taxes, you may be automatically considered for Wayne County's Pay As You Stay program.",
+      "If you need help with past-due taxes, you can ask whether the Detroit Tax Relief Fund could help with your balance.",
+      "If you need time to pay what you owe, you can ask the Wayne County Treasurer's Office about payment plans and other options."
     ],
-    "phone_script": "Hi, my name is Marcus Vance and my parcel ID is 16029412. I own and live in my home on Roselawn Street in Detroit. My tax bill shows an overdue balance of $640, and I know this year's HOPE round has already closed. Could you help me understand what I should do next about the overdue balance, and how I can get ready for the next HOPE application? I would really appreciate any guidance.",
+    "phone_script": "Hi, my name is Marcus Vance. I own and live at 14285 Roselawn St in Detroit, parcel ID 16029412. My tax bill shows a past-due balance of $640. I would like help getting the next local HOPE application packet from Detroit's Board of Review. Could you also help me understand what I should do about the past-due amount and what my next step should be?",
     "document_checklist": [
-      "Photo ID with address for you and each adult in the home",
-      "Proof of ownership such as your deed",
+      "Photo ID with address for you and every adult in the home",
+      "Proof of ownership such as a deed or land contract",
       "Proof of income for everyone in the household",
-      "Federal and state tax returns for each adult, or Form 4988 for adults not required to file",
+      "Federal and state tax returns for all adults, or Form 4988 for adults not required to file",
       "Proof of household assets",
       "Proof of residency for any minors in the home",
-      "Michigan Form 5737 as part of the local HOPE packet",
-      "Your most recent tax bill showing the overdue balance"
+      "Form 5737 as part of the local HOPE packet",
+      "Your current tax bill showing the past-due balance"
     ],
     "form_5737_fields": {
       "owner_name": "Marcus Vance",
@@ -53,77 +53,11 @@
     "pays_verified": true,
     "pre_max": null,
     "references": {
-      "https://detroitmi.gov/government/mayors-office/chief-financial-officer/homeowners-property-exemption-hope": "2026-12-12T19:09:10+00:00",
-      "https://www.michigan.gov/taxes/property/principal": "2026-12-12T19:09:10+00:00",
-      "https://detroitmi.gov/news/behind-detroit-property-taxes-hope-and-pays-may-help-you-keep-your-home": "2026-12-12T19:09:10+00:00",
-      "https://detroitmi.gov/node/80326": "2026-12-12T19:09:10+00:00"
+      "https://detroitmi.gov/government/mayors-office/chief-financial-officer/homeowners-property-exemption-hope": "2026-12-12T19:56:07+00:00",
+      "https://www.michigan.gov/taxes/property/principal": "2026-12-12T19:56:07+00:00",
+      "https://detroitmi.gov/news/behind-detroit-property-taxes-hope-and-pays-may-help-you-keep-your-home": "2026-12-12T19:56:07+00:00",
+      "https://detroitmi.gov/node/80326": "2026-12-12T19:56:07+00:00"
     },
-    "who_to_call": [
-      {
-        "name": "Detroit Housing Network",
-        "phone": "866-313-2520",
-        "note": "Press 3 for a housing specialist and free HOPE help.",
-        "url": "https://detroitmi.gov/departments/housing-and-revitalization-department/detroit-housing-resource-helpline",
-        "checked_at": "2026-12-12",
-        "verified": true
-      },
-      {
-        "name": "Wayne County Treasurer",
-        "phone": "313-224-5990",
-        "note": "Ask about prior-year taxes, foreclosure dates and Pay As You Stay.",
-        "url": "https://detroitmi.gov/news/behind-detroit-property-taxes-hope-and-pays-may-help-you-keep-your-home",
-        "checked_at": "2026-12-12",
-        "verified": true
-      },
-      {
-        "name": "Detroit Office of the Assessor",
-        "phone": "313-224-3035",
-        "note": "Check the exemption on file before signing Form 2368.",
-        "url": "https://detroitmi.gov/departments/office-chief-financial-officer/ocfo-divisions/office-assessor",
-        "checked_at": "2026-12-12",
-        "verified": true
-      },
-      {
-        "name": "Detroit Taxpayer Service Center",
-        "phone": "313-224-3560",
-        "note": "Ask about the bill or request a copy. 2 Woodward Ave, Suite 130.",
-        "url": "https://detroitmi.gov/departments/office-chief-financial-officer/detroit-taxpayer-service-center-dtsc",
-        "checked_at": "2026-12-12",
-        "verified": true
-      },
-      {
-        "name": "Detroit Board of Review",
-        "phone": "313-628-0722",
-        "note": "Questions about a pending application or decision. BoardofReview@detroitmi.gov",
-        "url": "https://detroitmi.gov/government/boards/property-assessment-board-review",
-        "checked_at": "2026-12-12",
-        "verified": true
-      },
-      {
-        "name": "Local housing assistance",
-        "phone": "313-244-0274",
-        "note": "Ask about HOPE, PAYS and the Detroit Tax Relief Fund.",
-        "url": "https://detroitmi.gov/node/80326",
-        "checked_at": "2026-12-12",
-        "verified": true
-      },
-      {
-        "name": "United Community Housing Coalition",
-        "phone": "313-963-3310",
-        "note": "Ask about free Detroit foreclosure prevention help.",
-        "url": "https://detroitmi.gov/departments/detroit-health-department/programs-and-services/sisterfriends-detroit/resources-and-services",
-        "checked_at": "2026-12-12",
-        "verified": true
-      },
-      {
-        "name": "Michigan 211",
-        "phone": "211",
-        "note": "Ask for free Detroit housing and foreclosure prevention assistance.",
-        "url": "https://www.michigan.gov/en/mdhhs/assistance-programs/housing-and-homeless-services",
-        "checked_at": "2026-12-12",
-        "verified": true
-      }
-    ],
     "deadlines": [
       "January 15, 2027 · Your bill’s due date. A draft does not change the amount owed.",
       "Call Wayne County about older balances now. The winter due date does not cover those years.",
@@ -153,129 +87,129 @@
     {
       "title": "Detroit • HOPE income limits, application and tax deadlines",
       "url": "https://detroitmi.gov/government/mayors-office/chief-financial-officer/homeowners-property-exemption-hope",
-      "fetched_at": "2026-12-12T19:09:10+00:00"
+      "fetched_at": "2026-12-12T19:56:07+00:00"
     },
     {
       "title": "Detroit • Wayne County Pay As You Stay (PAYS)",
       "url": "https://detroitmi.gov/news/behind-detroit-property-taxes-hope-and-pays-may-help-you-keep-your-home",
-      "fetched_at": "2026-12-12T19:09:10+00:00"
+      "fetched_at": "2026-12-12T19:56:07+00:00"
     },
     {
       "title": "Michigan Treasury • Principal Residence Exemption and 18 mills",
       "url": "https://www.michigan.gov/taxes/property/principal",
-      "fetched_at": "2026-12-12T19:09:10+00:00"
+      "fetched_at": "2026-12-12T19:56:07+00:00"
     },
     {
       "title": "Detroit • Board of Review and disabled veterans Form 5107",
       "url": "https://detroitmi.gov/node/80326",
-      "fetched_at": "2026-12-12T19:09:10+00:00"
+      "fetched_at": "2026-12-12T19:56:07+00:00"
     },
     {
       "title": "Wayne County • Payment plans",
       "url": "https://www.waynecountymi.gov/Government/Elected-Officials/Treasurer/Payment-Plans",
-      "fetched_at": "2026-12-12T19:09:10+00:00"
+      "fetched_at": "2026-12-12T19:56:07+00:00"
     },
     {
       "title": "Michigan Treasury • Principal Residence Exemption forms",
       "url": "https://www.michigan.gov/en/taxes/property/forms/instructions/principal-residence-exemption-forms",
-      "fetched_at": "2026-12-12T19:09:10+00:00"
+      "fetched_at": "2026-12-12T19:56:07+00:00"
     },
     {
       "title": "Detroit Housing Network • Contact information",
       "url": "https://detroitmi.gov/departments/housing-and-revitalization-department/detroit-housing-resource-helpline",
-      "fetched_at": "2026-12-12T19:09:10+00:00"
+      "fetched_at": "2026-12-12T19:56:07+00:00"
     },
     {
       "title": "Detroit Office of the Assessor • Contact information",
       "url": "https://detroitmi.gov/departments/office-chief-financial-officer/ocfo-divisions/office-assessor",
-      "fetched_at": "2026-12-12T19:09:10+00:00"
+      "fetched_at": "2026-12-12T19:56:07+00:00"
     },
     {
       "title": "Detroit Taxpayer Service Center • Contact information",
       "url": "https://detroitmi.gov/departments/office-chief-financial-officer/detroit-taxpayer-service-center-dtsc",
-      "fetched_at": "2026-12-12T19:09:10+00:00"
+      "fetched_at": "2026-12-12T19:56:07+00:00"
     },
     {
       "title": "Detroit Board of Review • Contact information",
       "url": "https://detroitmi.gov/government/boards/property-assessment-board-review",
-      "fetched_at": "2026-12-12T19:09:10+00:00"
+      "fetched_at": "2026-12-12T19:56:07+00:00"
     },
     {
       "title": "United Community Housing Coalition • Contact information",
       "url": "https://detroitmi.gov/departments/detroit-health-department/programs-and-services/sisterfriends-detroit/resources-and-services",
-      "fetched_at": "2026-12-12T19:09:10+00:00"
+      "fetched_at": "2026-12-12T19:56:07+00:00"
     },
     {
       "title": "Michigan 211 • Contact information",
       "url": "https://www.michigan.gov/en/mdhhs/assistance-programs/housing-and-homeless-services",
-      "fetched_at": "2026-12-12T19:09:10+00:00"
+      "fetched_at": "2026-12-12T19:56:07+00:00"
     },
     {
       "title": "How to file Form 2368",
       "url": "https://detroitmi.gov/departments/office-chief-financial-officer/ocfo-divisions/office-assessor/office-assessor-faqs",
-      "fetched_at": "2026-12-12T19:09:10+00:00"
+      "fetched_at": "2026-12-12T19:56:07+00:00"
     },
     {
       "title": "Detroit • Assessor contact for Form 2368",
       "url": "https://detroitmi.gov/sites/detroitmi.localhost/files/2026-01/PRE%20Adjustment%20Documentation%20Letter%2825%29.pdf",
-      "fetched_at": "2026-12-12T19:09:10+00:00"
+      "fetched_at": "2026-12-12T19:56:07+00:00"
     },
     {
       "title": "Wayne County payment and plan options",
       "url": "https://www.waynecountymi.gov/Government/Elected-Officials/Treasurer/Making-A-Tax-Payment",
-      "fetched_at": "2026-12-12T19:09:10+00:00"
+      "fetched_at": "2026-12-12T19:56:07+00:00"
     },
     {
       "title": "Detroit property tax payments",
       "url": "https://detroitmi.gov/departments/office-chief-financial-officer/ocfo-divisions/office-treasury/paydetroit365-pay-property-tax",
-      "fetched_at": "2026-12-12T19:09:10+00:00"
+      "fetched_at": "2026-12-12T19:56:07+00:00"
     },
     {
-      "title": "Governor Whitmer Signs \"Pay As You Stay\" Legislation to Help Michiganders Stay in their Homes",
-      "url": "https://www.michigan.gov/whitmer/news/press-releases/2020/03/03/governor-whitmer-signs-pay-as-you-stay-legislation-to-help-michiganders-stay-in-their-homes",
-      "fetched_at": "2026-12-12T19:09:10+00:00"
+      "title": "How Detroit Homeowners Struggling with Back Taxes can get Help - Wayne County, Michigan",
+      "url": "https://www.waynecountymi.gov/News/Treasurer/2021/How-Detroit-Homeowners-Struggling-with-Back-Taxes-can-get-Help?oc_lang=en-US",
+      "fetched_at": "2026-12-12T19:56:07+00:00"
     },
     {
       "title": "Show Cause Information - Wayne County, Michigan",
       "url": "https://www.waynecountymi.gov/Government/Elected-Officials/Treasurer/Property-Tax-Information/Show-Cause-Information?lang_update=639298488875308424",
-      "fetched_at": "2026-12-12T19:09:10+00:00"
+      "fetched_at": "2026-12-12T19:56:07+00:00"
     }
   ],
   "audit": {
-    "started_at": "2026-12-12T19:09:05.789007+00:00",
+    "started_at": "2026-12-12T19:56:03.291074+00:00",
     "timings": [
       {
         "name": "Claude Vision",
-        "seconds": 3.91,
+        "seconds": 3.52,
         "calls": 1
       },
       {
         "name": "Tavily Search + Extract",
-        "seconds": 0.64,
+        "seconds": 0.57,
         "calls": 4
       },
       {
         "name": "Claude analysis",
-        "seconds": 12.49,
+        "seconds": 11.1,
         "calls": 1
       },
       {
         "name": "Local editable forms",
-        "seconds": 0.35,
+        "seconds": 0.55,
         "calls": 0
       }
     ],
-    "total_seconds": 17.39,
-    "finished_at": "2026-12-12T19:09:23.180210+00:00",
+    "total_seconds": 15.73,
+    "finished_at": "2026-12-12T19:56:19.024989+00:00",
     "input": "bill",
     "claude": [
       {
         "stage": "vision",
         "model": "claude-opus-5-5",
-        "message_id": "msg_011ChxMkP46x7tzBJpP41QbN",
+        "message_id": "msg_011ChxRL4aQM8RgbjzwfFv5m",
         "input_tokens": 5580,
         "output_tokens": 304,
-        "seconds": 3.89,
+        "seconds": 3.47,
         "field_status": {
           "owner_name": "read",
           "property_address": "read",
@@ -294,10 +228,10 @@
       {
         "stage": "strategy",
         "model": "claude-opus-5-5",
-        "message_id": "msg_011ChxMkhA2Z6qAYzyHK6AzJ",
-        "input_tokens": 8457,
-        "output_tokens": 1282,
-        "seconds": 12.49,
+        "message_id": "msg_011ChxRLMEG2CyiuZVtoYsS5",
+        "input_tokens": 8448,
+        "output_tokens": 1310,
+        "seconds": 11.1,
         "screen_agrees": true
       }
     ],
@@ -306,24 +240,24 @@
       "cached": false,
       "stale": false,
       "fallback_reason": null,
-      "searched_at": "2026-12-12T19:09:09+00:00",
-      "fetched_at": "2026-12-12T19:09:10+00:00",
+      "searched_at": "2026-12-12T19:56:06+00:00",
+      "fetched_at": "2026-12-12T19:56:07+00:00",
       "search": [
         {
           "query": "site:detroitmi.gov Homeowners Property Exemption HOPE income guidelines 2026 2027",
-          "request_id": "57ff315a-fa4b-41dd-b983-799159ede76e",
+          "request_id": "bcf7572c-3bf0-4c54-a39d-53a894325cb2",
           "count": 4,
           "seconds": 0.01
         },
         {
           "query": "site:waynecountymi.gov Detroit Pay As You Stay PAYS delinquent property taxes payment plans",
-          "request_id": "716374f3-5ee2-42e1-a09f-66eddd9a90b9",
+          "request_id": "17945aea-40b2-4e4e-85a7-a7d0317b65f6",
           "count": 4,
           "seconds": 0.01
         },
         {
           "query": "Detroit housing foreclosure prevention free legal aid Wayne County",
-          "request_id": "9684a30c-7464-4050-8d58-712c6e6da92e",
+          "request_id": "5377e6c0-852c-4101-ad46-d958a645ab41",
           "count": 4,
           "seconds": 0.01
         }
@@ -347,9 +281,9 @@
           "https://www.waynecountymi.gov/Government/Elected-Officials/Treasurer/Making-A-Tax-Payment",
           "https://detroitmi.gov/departments/office-chief-financial-officer/ocfo-divisions/office-treasury/paydetroit365-pay-property-tax"
         ],
-        "request_id": "50800cf3-4c99-4ec2-bab6-5fd9d60f267f",
+        "request_id": "08f14341-05b5-47d3-9d85-50a550981a4a",
         "count": 16,
-        "seconds": 0.04
+        "seconds": 0.05
       }
     },
     "forms": [

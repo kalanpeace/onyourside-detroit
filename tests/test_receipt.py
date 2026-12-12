@@ -70,9 +70,10 @@ class ReceiptTests(unittest.TestCase):
             with self.subTest(number=number):
                 doc = self.draft(number)
                 receipt = doc["receipt"]
-                self.assertNotEqual(
-                    doc["filename"], self.draft(int(number))["filename"]
-                )
+                repeated = self.draft(int(number))
+                self.assertNotEqual(doc["filename"], repeated["filename"])
+                self.assertEqual(doc["data"], repeated["data"])
+                self.assertEqual(receipt["sha256"], repeated["receipt"]["sha256"])
                 self.assertEqual(receipt["form"], number)
                 self.assertEqual(receipt["filename"], doc["filename"])
                 self.assertEqual(receipt["filled_count"], 6)

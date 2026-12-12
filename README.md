@@ -1,14 +1,18 @@
 # OnYourSide Detroit
 
-**City Hall Decoded · Detroit, Michigan**
-
-OnYourSide Detroit turns a confusing property tax letter into a plan, an editable Michigan form and a phone call the homeowner knows how to make. Claude Opus 5.5 reads the paperwork. Tavily checks government guidance and finds local help.
+| OnYourSide Detroit | Build Day Detroit |
+| --- | --- |
+| **Track** | City Hall Decoded · Detroit, Michigan |
+| **Problem** | A confusing tax letter can leave a homeowner unsure what they owe, which deadline applies or where to get help. |
+| **Claude** | [Claude Opus 5.5](agent/extract_bill.py) reads bills and mail, identifies missing details and explains the next step. |
+| **Tavily** | [Search + Extract](agent/research_detroit.py) check official pages. Two workflows build on those tools. [List](agent/free_help.py) finds local help and [Monitor](agent/hope_monitor.py) checks for changes to Detroit’s HOPE dates and income limits. |
+| **Resident receives** | A plan, a call script and, when appropriate, an editable Michigan form to review and sign. Nothing is submitted automatically. |
 
 [Detroit approved more than 15,000 homeowners for HOPE in 2025](https://detroitmi.gov/news/city-starts-outreach-earlier-year-connecting-qualified-homeowners-hope-property-tax-exemption). The app separates current tax, county debt and a missing school tax exemption so residents know which office to call.
 
 ![Demo of a fictional homeowner reviewing a plan, a draft and official guidance](demo.gif)
 
-[App screenshot](proof/app.png) · [Homeowner plan](proof/plan.png) · [Eight resident questions](USE_CASES.md) · [Live evaluation](proof/eval_results.md) · [Creation receipt](proof/creation_2368.json) · [PDF from that exact download](proof/download_2368.pdf)
+[App screenshot](proof/app.png) · [Homeowner plan](proof/plan.png) · [13 scenarios · 8 fictional uploads](USE_CASES.md) · [Live evaluation](proof/eval_results.md) · [Creation receipt](proof/creation_2368.json) · [PDF from that exact download](proof/download_2368.pdf)
 
 ## Try the live help search
 
@@ -22,7 +26,7 @@ Choose **Want more free local help?** on the first screen or after preparing a f
 
 The directory shows up to six matches. Call first to confirm eligibility, cost and appointment availability. The ZIP field only sorts the results on this computer. Open **How Tavily and Claude checked these contacts** for the run details.
 
-## Verify a real form update
+## Verify a form update
 
 A resident can start with a mailed form and fill in details the photo cannot supply. Open **Fill in more fields** and choose **Update my PDF**. The new answers stay local. The app writes a new file and reads back every filled field before exposing the download. It leaves Social Security numbers, declarations and signatures to the resident.
 
@@ -31,7 +35,11 @@ A resident can start with a mailed form and fill in details the photo cannot sup
 | 2368 · Principal residence | Daytime phone, co-owner and different mailing address | [Six entries](proof/download_2368.pdf) → [Nine entries](proof/updated_2368.pdf) · [Receipt](proof/updated_2368.json) |
 | 5737 · Property tax relief | Daytime phone, time at the home and mortgage company | [Six entries](proof/sample_filled_5737.pdf) → [Nine entries](proof/updated_5737.pdf) · [Receipt](proof/updated_5737.json) |
 
-Inspect page two after the detachable checklist. Both nine-entry examples came from new live browser runs. The six-entry files are separate baseline runs. The recorded demo shows the original draft step. No forms were signed or submitted.
+Open page two to see the official form after the detachable checklist. Both nine-entry examples came from new live browser runs. The six-entry files are separate baseline runs. The GIF shows the original draft step. No forms were signed or submitted.
+
+**Why three hashes match.** With the same template, entered values and pinned dependencies, [PDF generation](agent/fill_pdf.py) is deterministic, so the [bill run](proof/sample_pre_log.json), [mail run](proof/sample_mail_log.json) and [browser download](proof/creation_2368.json) produced the same six-entry Form 2368 and SHA-256. The [nine-entry update](proof/updated_2368.json) has a different hash.
+
+**Why the app prepares Form 5737.** [Detroit’s HOPE checklist](https://detroitmi.gov/government/mayors-office/chief-financial-officer/homeowners-property-exemption-hope) still lists Form 5739 separately. [Michigan’s State Tax Commission](https://www.michigan.gov/treasury/-/media/Project/Websites/treasury/STC/Bulletins/2025/Bulletin-15-of-2025---Procedural-Changes-for-2026.pdf#page=2) retired Form 5739 and incorporated the affirmation into [Form 5737, Part 3](assets/form_5737_blank.pdf). Ask Detroit’s [Board of Review](https://detroitmi.gov/government/boards/property-assessment-board-review) which additional documents the current city packet requires.
 
 ## Run locally
 
@@ -45,9 +53,9 @@ nano .env
 
 The launcher installs dependencies in `.venv` and runs `streamlit run app.py` at [localhost:3000](http://localhost:3000). Browser assistance needs Brave. Set `BRAVE_PATH` for a nonstandard installation.
 
-The launcher also serves the [13-case walkthrough](demo/index.html) at [localhost:3001](http://localhost:3001). If you started Streamlit directly, run `python3 -m http.server 3001 --bind 127.0.0.1 --directory demo` separately.
+The launcher serves the [walkthrough](demo/index.html) at [localhost:3001](http://localhost:3001). If you started Streamlit directly, run `python3 -m http.server 3001 --bind 127.0.0.1 --directory demo` separately.
 
-[Detroit homeowner stories](http://localhost:3001/) offers eight practice downloads. Five bills, two mailed forms and a county notice use [fictional test data](tests/fixtures/fictional.json) kept separate from the app. Each upload uses the live reader.
+The [13 scenarios](USE_CASES.md) use **8 fictional uploads** drawn from five bills, two mailed forms and one county notice. Two scenarios use the same winter bill and four need no upload. The app processes each image live. [Sample inputs and expected values](tests/fixtures/fictional.json) are kept separate from the reader.
 
 ## Try it
 
@@ -63,7 +71,7 @@ The [Streamlit app](app.py) calls the modules below. [Tavily List](https://githu
 
 1. [Claude](agent/extract_bill.py) reads bills, [routes questions](agent/intake.py), [explains mail](agent/mail.py) and selects a public research topic. [Python checks](agent/strategize.py) income tiers and savings. Residents can translate explanations into Spanish, Arabic or Bengali, print a visit checklist or save a bill reminder.
 2. [Tavily Search and Extract](agent/research_detroit.py) run three searches and check pages on Detroit, Wayne County and Michigan government domains. Only public topics go to Tavily. If a lookup fails, the app labels any previously verified guidance used within 24 hours. [Tavily Monitor](agent/hope_monitor.py) compares the official HOPE page with a local snapshot. Choose **Check for changes** or opt into daily checks while the tab stays open.
-3. [Local PDF preparation](agent/pipeline.py) reads the saved fields back and checks the official pages. The receipt lists the timestamp, filename, verified fields, SHA-256 and submission status. Michigan [folded Form 5739 into Form 5737](https://www.michigan.gov/treasury/-/media/Project/Websites/treasury/STC/Bulletins/2026/Bulletin-18-of-2026---Boards-of-Review.pdf#page=4). The app drafts [5737](https://www.michigan.gov/treasury/local/stc/poverty-exemption-forms-and-policy-related-to-pa-253-of-2020) or [2368](https://www.michigan.gov/en/taxes/property/forms/instructions/principal-residence-exemption-forms), leaving signatures and sensitive declarations blank.
+3. [Local PDF preparation](agent/pipeline.py) reads the saved fields back and checks the official pages. The receipt lists the timestamp, filename, verified fields, SHA-256 and submission status. The app drafts [5737](https://www.michigan.gov/treasury/local/stc/poverty-exemption-forms-and-policy-related-to-pa-253-of-2020) or [2368](https://www.michigan.gov/en/taxes/property/forms/instructions/principal-residence-exemption-forms), leaving signatures and sensitive declarations blank.
 4. [Playwright opens Brave](agent/browser_agent.py), highlights the relevant guidance and pauses for review. It can fill clearly labeled fields on an open HOPE page. When fields are unavailable, it provides a separate local reference tab. **Nothing is submitted.**
 
 ## Inspect the evidence
@@ -82,7 +90,7 @@ uv pip install --python .venv/bin/python -r requirements-dev.txt
 .venv/bin/python -m scripts.check_help   # Only the live help and ZIP checks
 ```
 
-Live checks use API credits. The GIF shortens wait times. The forms in the live evaluation and the separate browser download were created in different sessions. For the browser recording, compare `shasum -a 256 proof/download_2368.pdf` with the SHA-256 in `proof/creation_2368.json`.
+The two bill logs omit the contact directory. Live checks use API credits. The GIF shortens wait times. The forms in the live evaluation and the separate browser download were created in different sessions. For the browser recording, compare `shasum -a 256 proof/download_2368.pdf` with the SHA-256 in `proof/creation_2368.json`.
 
 ## Privacy and limits
 

@@ -27,8 +27,8 @@ PROGRAMS = {
         "Prepare for property tax relief",
         "The 2026 HOPE deadline passed on November 6.",
         "Ask for Detroit’s local HOPE packet and the next filing dates.",
-        "Form 5737 includes the affirmation. Review Part 3 yourself.",
-        "Call Detroit Housing Network at 866-313-2520 and press 3.",
+        "Detroit lists 5739. Michigan includes that statement in Part 3 of Form 5737.",
+        "Call 866-313-2520 and ask for help with your property taxes.",
         [
             "Your tax bill, any overdue notices and photo IDs with addresses for adults",
             "Proof of ownership, such as a deed or registered land contract",

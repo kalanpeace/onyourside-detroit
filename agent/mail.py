@@ -148,7 +148,10 @@ Use null for uncertain, partial, absent or mailing-only fields. Never use the go
     progress(2)
     guide = PROMPTS[topic]
     if reading["kind"] == "5739":
-        guide = "Form 5737 now includes the former Form 5739 information. Ask the Board of Review for the current packet."
+        guide = (
+            "Detroit’s HOPE checklist still lists Form 5739. Michigan retired it and moved "
+            "the affirmation to Part 3 of Form 5737. Ask the Board of Review for the current packet."
+        )
     if (
         topic == "hope"
         and detroit_today() > date(2026, 11, 6)

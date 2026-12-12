@@ -62,11 +62,12 @@ def ask_claude(record, system, content, *, stage, audit=None):
     """Constrain the response to the declared schema. Retry invalid JSON once."""
     client = anthropic.Anthropic(timeout=75, max_retries=1)
     model = os.getenv("CLAUDE_MODEL") or "claude-opus-5-5"
+    fast_stages = {"intake": 512, "vision": 1100, "mail_vision": 1400}
     started = monotonic()
     for attempt in range(2):
         response = client.messages.create(
             model=model,
-            max_tokens=1100 if stage == "vision" else 3600,
+            max_tokens=fast_stages.get(stage, 3600),
             system=system
             + (
                 "\nReturn just one valid JSON object matching the schema."
@@ -76,7 +77,7 @@ def ask_claude(record, system, content, *, stage, audit=None):
             messages=[{"role": "user", "content": content}],
             output_config={
                 "format": {"type": "json_schema", "schema": record.model_json_schema()},
-                "effort": "low" if stage == "vision" else "medium",
+                "effort": "low" if stage in fast_stages else "medium",
             },
         )
         if audit is not None:
@@ -208,18 +209,11 @@ if __name__ == "__main__":
     import json
     import sys
 
+    if len(sys.argv) != 2:
+        raise SystemExit("Usage: python -m agent.extract_bill PHOTO")
     trace = []
     print(
         json.dumps(
-            {
-                "bill": extract_bill(
-                    sys.argv[1]
-                    if len(sys.argv) > 1
-                    else ROOT / "assets" / "sample_detroit_bill.png",
-                    trace,
-                ),
-                "claude": trace,
-            },
-            indent=2,
+            {"bill": extract_bill(sys.argv[1], trace), "claude": trace}, indent=2
         )
     )

@@ -1,5 +1,6 @@
 """OnYourSide Detroit • a homeowner's bill, plan and printable forms."""
 
+import json
 from base64 import b64encode
 from datetime import date, datetime
 from html import escape
@@ -14,36 +15,11 @@ from agent.research_detroit import DIRECTORY, HOPE_URL, PAYS_URL, PRE_URL, VETER
 from agent.take_home import build_sheet, calendar_reminder
 
 ASSETS = Path(__file__).parent / "assets"
-SAMPLES = {
-    "Marcus": ("sample_detroit_bill.png", 2, 24000, "Tax help"),
-    "Dana": ("sample_pre_bill.png", 1, 65000, "No PRE"),
-}
 NEEDS = {
-    "hope": (
-        "I can’t afford my tax bill",
-        "home",
-        "HOPE closed Nov 6, 2026. Prepare for 2027. Ask about payments now.",
-    ),
-    "pays": (
-        "I owe back taxes",
-        "calendar_month",
-        "Approved for HOPE and behind on taxes? Wayne County considers you for PAYS automatically.",
-    ),
-    "pre": (
-        "My home exemption is missing",
-        "fact_check",
-        "Check for a missing home exemption. We’ll prepare Form 2368 if needed.",
-    ),
-    "lost": (
-        "I lost my bill",
-        "location_on",
-        "Search for your home. To replace your bill, call 313-224-3560.",
-    ),
-    "help": (
-        "I need help applying",
-        "call",
-        "Call 866-313-2520 for free help with Detroit’s HOPE packet.",
-    ),
+    "mail": ("I got a letter", "mail"),
+    "hope": ("I need tax relief", "home"),
+    "lost": ("I lost my bill", "search"),
+    "pays": ("I owe back taxes", "payments"),
 }
 state = st.session_state
 
@@ -53,8 +29,29 @@ def header():
     st.html(
         """<style>
     [data-testid="stHeader"],[data-testid="stToolbar"] {display:none}
-    .stMainBlockContainer {max-width:1220px;padding:1rem 2rem 2.5rem}
-    .st-key-intake,.st-key-plan {background:white;border:1px solid #dde2da;
+    .stMainBlockContainer {max-width:800px;padding:1rem 1.2rem 2.5rem}
+    .stMainBlockContainer p,.stMainBlockContainer li {font-size:17px}
+    .oys-brand {font-size:14px;color:#a5edd4;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-top:6px}
+    .oys-week {background:#fff;border:2px solid #006d5b;border-radius:18px;padding:18px 20px}
+    .oys-week h3 {margin:0 0 8px;font-size:22px;color:#0b3b33}
+    .oys-week .call {font-size:clamp(26px,5vw,34px);font-weight:800;color:#006d5b;text-decoration:none}
+    .oys-week .who {font-size:17px;color:#112f43;margin:2px 0 10px}
+    .oys-week .say {background:#f3f6f5;border-radius:10px;padding:10px 12px;font-size:16px;color:#1d3a47}
+    .oys-week .due {margin-top:10px;font-size:16px;color:#7a3d00;font-weight:650}
+    .oys-pillbox {display:inline-block;padding:5px 12px;border-radius:999px;font-size:14px;font-weight:700}
+    .oys-pillbox.ok {background:#dcf3e8;color:#0a5a3e}
+    .oys-pillbox.check {background:#fff1d6;color:#7a4300}
+    .oys-pillbox.no {background:#fde2df;color:#8a1a10}
+    .oys-chips {display:flex;flex-wrap:wrap;gap:6px}
+    .oys-chips a {display:inline-block;padding:5px 11px;border-radius:999px;background:#eaf3f0;
+        border:1px solid #c5d6d4;font-size:14px;color:#044f42;text-decoration:none}
+    .oys-guide {background:#fff;border:1px solid #dde2da;border-radius:14px;padding:14px 16px;margin:4px 0}
+    .oys-guide h4 {margin:0 0 4px;font-size:19px;color:#0b3b33}
+    .oys-guide ol {padding-left:22px;margin:6px 0}
+    .oys-guide li {margin:4px 0;font-size:16px}
+    .oys-guide .bring {background:#f3f6f5;border-radius:10px;padding:8px 12px;margin-top:6px;font-size:16px}
+    .oys-guide .gnote {font-size:15px;color:#435d68;margin-top:6px}
+    .st-key-intake,[class*="st-key-plan"] {background:white;border:1px solid #dde2da;
         border-radius:20px;padding:clamp(16px,1.8vw,26px);box-shadow:0 5px 14px #092c4114;gap:10px}
     .oys-hero {--photo:url(data:image/jpeg;base64,PHOTO);background-color:#0c2d42;background-image:linear-gradient(90deg,#0c2d42 35%,
         #0c2d42eb 49%,#0c2d4200 83%),var(--photo);
@@ -68,16 +65,9 @@ def header():
     .oys-title {font-size:clamp(25px,2.4vw,32px);color:#112f43}
     .oys-note,.oys-step,.oys-line {font-size:15px;line-height:1.45;color:#435d68}
     .oys-note {font-size:14px}
-    .st-key-plan details summary:after {content:"+";margin-left:auto;font-size:21px;color:#006656}
-    .st-key-plan details[open] summary:after {content:"−"}
+    [class*="st-key-plan"] details summary:after {content:"+";margin-left:auto;font-size:21px;color:#006656}
+    [class*="st-key-plan"] details[open] summary:after {content:"−"}
     .oys-label {font-size:14px;font-weight:650;color:#294858}
-    .st-key-plan [class*="st-key-need_"] button {justify-content:flex-start;min-height:58px;
-        text-align:left;border-radius:13px;padding:12px 18px;gap:12px;border-color:#c5d6d4}
-    .st-key-plan [class*="st-key-need_"] button[kind=secondary] {background:#f8fbfa;color:#11394a}
-    .st-key-plan [class*="st-key-need_"] button[kind=secondary]:hover {border-color:#006d5b;background:#ecf8f1}
-    .st-key-plan [class*="st-key-need_"] button::after {content:"›";font-size:25px;margin-left:auto;line-height:1}
-    .st-key-plan [class*="st-key-need_"] button p {font-size:17px;text-align:left}
-    .st-key-plan [class*="st-key-need_"] button[kind=secondary] [data-testid=stIconMaterial] {color:#006d5b}
     .oys-hint {background:#eff6f4;padding:14px 16px;border-radius:12px;font-size:15px;color:#194c43}
     .oys-hero p,.oys-note,.oys-line,.oys-hint {text-wrap:pretty}
     .st-key-intake [data-testid="stFileUploaderDropzone"] {padding:.65rem;border-color:#719388;
@@ -88,12 +78,12 @@ def header():
     .st-key-intake [data-testid="stHorizontalBlock"] [data-testid="stColumn"] {min-width:0}
     .st-key-intake [data-testid="stVerticalBlock"] {gap:10px}
     .st-key-intake [data-testid="stWidgetLabel"] p {font-size:15px;font-weight:550}
-    .st-key-intake button[kind],.st-key-plan button[kind],.st-key-plan summary {min-height:44px}
-    .st-key-intake button[kind=primary],.st-key-plan button[kind=primary] {min-height:50px}
-    .st-key-intake button[kind] p,.st-key-plan button[kind] p {font-weight:600;font-size:15px}
+    .st-key-intake button[kind],[class*="st-key-plan"] button[kind],[class*="st-key-plan"] summary {min-height:44px}
+    .st-key-intake button[kind=primary],[class*="st-key-plan"] button[kind=primary] {min-height:50px}
+    .st-key-intake button[kind] p,[class*="st-key-plan"] button[kind] p {font-weight:600;font-size:15px}
     .st-key-intake button[kind=secondary] p {font-size:14px}
-    .st-key-intake button[kind=primary] p,.st-key-plan button[kind=primary] p {font-size:16px}
-    .st-key-plan a {color:#046755;text-underline-offset:3px}
+    .st-key-intake button[kind=primary] p,[class*="st-key-plan"] button[kind=primary] p {font-size:16px}
+    [class*="st-key-plan"] a {color:#046755;text-underline-offset:3px}
     .oys-money {padding:19px 22px;border-radius:15px;background:#0e3a41;color:white}
     .oys-money strong {display:block;color:#aaf5da;font-size:clamp(36px,4.2vw,54px);
         font-weight:600;line-height:1.2;letter-spacing:-.035em}
@@ -101,11 +91,8 @@ def header():
     .oys-step {margin:12px 0}
     .oys-phone {border-left:3px solid #21866f;padding-left:13px;font-size:16px}
     .oys-phone a {font-weight:650;display:inline-block;margin-right:8px}
-    .st-key-intake [data-testid="stButtonGroup"] button {flex:1;min-height:40px}
-    .st-key-intake div[data-testid="stSegmentedControl"] button {min-height:40px}
-    .st-key-intake .st-key-run button {min-height:50px}
-    .st-key-plan [data-testid="stExpander"] summary {background:#fbfcfa}
-    .st-key-plan [data-testid="stDownloadButton"] {width:100%}
+    [class*="st-key-plan"] [data-testid="stExpander"] summary {background:#fbfcfa}
+    [class*="st-key-plan"] [data-testid="stDownloadButton"] {width:100%}
     .oys-step b {margin-right:10px;color:#006d5b}
     .oys-current {font-weight:650;color:#006458}
     .oys-powered {font-size:14px;font-weight:450;color:white;letter-spacing:.01em;margin:0 0 3px}
@@ -117,18 +104,14 @@ def header():
     .oys-money {position:relative;overflow:hidden;padding:17px 20px}
     .oys-money.hasform {padding-right:27%}
     .oys-money .paper {position:absolute;right:4%;width:19%;top:20px;transform:rotate(5deg);box-shadow:0 4px 16px #001c21a1;background:white;border-radius:3px}
-    .st-key-plan [class*="st-key-need_"] button > div {justify-content:flex-start!important; margin-right:auto}
-    .st-key-plan [class*="st-key-need_"] button p {font-size:17px!important;text-align:left}
-    .st-key-plan [class*="st-key-need_"] button {min-height:56px!important;}
-    .st-key-plan [class*="st-key-need_"] button span {font-size:1.3rem}
-    .st-key-plan [data-testid=stExpander] summary p {font-weight:570;font-size:16px}
+    [class*="st-key-plan"] [data-testid=stExpander] summary p {font-weight:570;font-size:16px}
     .st-key-intake [data-testid="stWidgetLabel"] p {font-size:16px}
     .st-key-intake [data-testid="stNumberInput"] input {font-size:17px}
     .oys-pill {font-size:15px;font-weight:600;color:#894912;background:#fff6df;padding:10px 14px;border-radius:10px}
     .oys-link {font-size:14px;display:block;line-height:1.35}
     .oys-phone {margin-bottom:2px}
     .oys-hero p {font-size:18px;margin-top:5px}
-    .st-key-plan [data-testid=stExpander] summary {border-radius:10px}
+    [class*="st-key-plan"] [data-testid=stExpander] summary {border-radius:10px}
     @media(max-width:520px) {
       .oys-money .paper{display:none}
       .oys-money.hasform{padding-right:15px}
@@ -145,15 +128,42 @@ def header():
           var(--photo);background-size:cover}
       .oys-hero p {font-size:15px;max-width:100%}
       .oys-hero h1 {font-size:31px}
-      .st-key-intake,.st-key-plan {padding:16px}
+      .st-key-intake,[class*="st-key-plan"] {padding:16px}
       .st-key-intake [data-testid="stWidgetLabel"] p {font-size:14px}
+    }
+    .stMainBlockContainer {max-width:756px;padding-top:1.5rem}
+    .oys-hero {padding:24px 26px;border-radius:17px;background-position:center,right 54%}
+    .oys-hero h1 {font-size:clamp(29px,4vw,42px)}
+    .oys-hero p {font-size:16px;max-width:60%;line-height:1.4}
+    .oys-powered {margin-top:13px;font-size:13px;color:#d9eeef}
+    .oys-title {letter-spacing:-.025em}
+    .oys-line,.oys-reading {font-size:17px;line-height:1.5}
+    .oys-email {font-weight:600;overflow-wrap:anywhere}
+    .oys-proof {background:#eaf5f0;padding:11px 14px;border-radius:10px}
+    .st-key-intake {gap:14px}
+    .st-key-intake [data-testid="stTextInput"] input {font-size:17px}
+    .st-key-intake [data-baseweb="input"] {min-height:52px;background:white;border:1px solid #96afa8}
+    .st-key-intake [class*="st-key-need_"] button {background:#f7faf9;color:#214951;justify-content:flex-start;border-color:#d2dfdc}
+    .st-key-intake [class*="st-key-need_"] button p {font-size:15px}
+    .st-key-intake button[kind] {min-height:48px}
+    .st-key-restart button {margin-left:auto}
+    .st-key-nav [data-testid=stHorizontalBlock] {flex-wrap:nowrap}
+    .st-key-nav [data-testid=stColumn] {min-width:0}
+    .st-key-nav button {margin-bottom:0}
+    .oys-note {line-height:1.5}
+    @media (max-width:560px) {
+      .oys-hero {padding:18px}
+      .oys-hero p {max-width:95%}
+      .st-key-intake [class*="st-key-need_"] button {padding:.52rem .35rem}
+      .st-key-intake [class*="st-key-need_"] button p {font-size:14px}
+      .st-key-intake [class*="st-key-need_"] [data-testid="stIconMaterial"] {display:none}
     }
     </style>""".replace("PHOTO", photo)
     )
     st.html("""<div class="oys-hero">
-        <div class="oys-powered">Powered by <b>Claude</b> <span>+</span> <b>Tavily</b></div>
         <h1>OnYourSide <span>Detroit</span></h1>
-        <p>Property tax help for Detroit homeowners.</p>
+        <p>Help with your Detroit property taxes,<br>one question at a time.</p>
+        <div class="oys-powered">Powered by <b>Claude</b> <span>+</span> <b>Tavily</b></div>
     </div>""")
 
 
@@ -165,262 +175,348 @@ def note(text, style="note"):
     st.html(f'<div class="oys-{style}">{escape(text)}</div>')
 
 
-def invalidate():
-    state.pop("result", None)
-    state.pop("browser_result", None)
-    state.pop("translations", None)
-    state.pop("language", None)
+def reset():
+    for key in list(state.keys()):
+        del state[key]
 
 
-def sample(name):
-    invalidate()
-    _, state.people, state.income, _ = SAMPLES[name]
-    state.owner = True
-    state.sample_name = name
-    if state.need in ("lost", "help"):
-        state.need = None
-    state.upload_version += 1
+def move(page):
+    state.history = [*state.get("history", []), state.page]
+    state.page = page
+    st.rerun()
 
 
-def change_upload():
-    invalidate()
-    state.sample_name = None
+def back():
+    state.page = state.history.pop()
+    if state.page in ("owner", "people", "income"):
+        state[state.page] = None
+    if state.page in ("address", "photo", "source"):
+        state.pop("source", None)
+
+    for key in (
+        "result",
+        "browser_result",
+        "translations",
+        "draft",
+        "mail_translations",
+    ):
+        state.pop(key, None)
+    if state.page == "start":
+        reset()
 
 
-def bill_input():
-    upload = st.file_uploader(
-        "Upload a photo of your Detroit property tax bill (JPG, PNG or WebP)",
-        type=["png", "jpg", "jpeg", "webp"],
-        on_change=change_upload,
-        key=f"bill_{state.upload_version}",
-        label_visibility="collapsed",
-    )
-    note("Try a sample bill", "label")
-    for col, (name, (_, _, _, reason)) in zip(st.columns(2), SAMPLES.items()):
-        col.button(
-            f"{name} · {reason}",
-            key=f"sample_{name}",
-            on_click=sample,
-            args=(name,),
-            width="stretch",
-        )
-    image = upload.getvalue() if upload else None
-    if state.sample_name:
-        image = (ASSETS / SAMPLES[state.sample_name][0]).read_bytes()
-        with st.expander(
-            f"{state.sample_name}’s sample loaded · View bill",
-            icon=":material/check_circle:",
-        ):
-            st.image(
-                image, width="stretch", alt=f"{state.sample_name}’s fictional tax bill"
-            )
-    return image
+def advance():
+    from agent.intake import next_question
+
+    move(next_question(state.goal, state.owner, state.people, state.income))
 
 
-def clear_address():
-    invalidate()
-    state.pop("matches", None)
-    state.pop("chosen_record", None)
-    state.pop("draft_name", None)
-    state.owner = False
-
-
-def fill_address(street):
-    clear_address()
-    state.street = street
-    state.request_match = True
-    state.owner = False
-
-
-def address_input():
-    query = st.text_input(
-        "Detroit house number and street",
-        key="street",
-        placeholder="Type a few letters, e.g. 2247 Glad",
-        on_change=clear_address,
-        max_chars=100,
-    )
-    note("Example home searches", "label")
-    examples = st.columns(2)
-    for col, street in zip(examples, ("2247 Gladstone St", "6533 E Jefferson Ave")):
-        col.button(
-            street,
-            key="example_" + street.split()[0],
-            on_click=fill_address,
-            args=(street,),
-            width="stretch",
-        )
-    search = st.button(
-        "Find my home",
-        width="stretch",
-        icon=":material/search:",
-        disabled=not query.strip(),
-        key="search_home",
-    )
-    auto = state.pop("request_match", False)
-    if query.strip() and (auto or search or "matches" not in state):
-        clear_address()
-        try:
-            from agent.address import suggest_homes
-
-            with st.spinner("Finding Detroit homes…"):
-                state.matches = suggest_homes(query)
-        except (OSError, ValueError, RuntimeError):
-            st.warning(
-                "City records are unavailable. Try a bill photo, or call 313-224-3560."
-            )
-            return None
-    matches = state.get("matches")
-    if matches is None:
-        note("Try a Detroit address above. Only taxable homes are listed.")
-        return None
-    if not matches:
+def choose(goal, details=None):
+    details = details or {}
+    if goal == "unrelated":
         st.warning(
-            "No taxable Detroit home matched. Check the street, or try your bill photo."
+            "I can help with Detroit property taxes, home exemptions and tax letters. Try a Detroit address or a photo."
         )
-        return None
-    if len(matches) > 1:
-        selected = st.radio(
-            "Pick your home",
-            range(len(matches)),
-            index=None,
-            format_func=lambda i: matches[i]["property_address"],
-            key="chosen_record",
-            on_change=invalidate,
-        )
-        if selected is None:
-            return None
-    else:
-        selected = 0
-    row = matches[selected]
-    note(row["property_address"], "label")
-    note("Parcel " + row["parcel_id"] + " · Detroit assessor records")
-    if row.get("principal_residence_percent") == 0:
-        note("This home shows 0% PRE. That can be correct for a rental.")
-    source_link(
-        row["source_url"],
-        "City parcel record",
-        datetime.now(ZoneInfo("America/Detroit")).date(),
-    )
-    owner = st.text_input(
-        "Name for the draft (optional)",
-        key="draft_name",
-        max_chars=90,
-        on_change=invalidate,
-    )
-    return {**row, "owner_name": owner.strip() or None}
+        return
+    state.need = goal
+    state.goal = goal if goal in ("hope", "pays", "pre") else "auto"
+    state.routing = details.get("audit", [])
+    state.suggested_question = details.get("follow_up")
+    for k in ("people", "income", "owner"):
+        state[k] = details.get(k)
+    if details.get("street") and goal != "mail":
+        state.address_query = details["street"]
+        move("address")
+    if goal == "lost":
+        move("address")
+    if goal == "mail":
+        move("photo")
+    move("source")
 
 
-def intake():
-    defaults = {
-        "upload_version": 0,
-        "sample_name": None,
-        "people": 2,
-        "income": 24000,
-        "owner": True,
-        "goal": "auto",
-        "need": None,
-    }
-    for key, value in defaults.items():
-        state.setdefault(key, value)
-    title("Start here")
-    mode = st.segmented_control(
-        "How would you like to start?",
-        ["Bill photo", "Detroit address"],
-        default="Bill photo",
-        required=True,
+def select_home(row):
+    state.source = dict(row)
+    if state.need in ("auto", "lost", "help"):
+        state.goal = "pre" if row.get("principal_residence_percent") == 0 else "auto"
+    advance()
+
+
+def start():
+    title("What’s going on?")
+    note("Tell me what happened, or just type your Detroit address.", "line")
+    from agent.home_search import question_box
+
+    concern, home = question_box("concern")
+    if home:
+        select_home(home)
+    if concern is not None:
+        if concern.isdecimal() and 3 <= len(concern) <= 6:
+            state.address_query = concern
+            move("address")
+        from agent.intake import route_question
+
+        try:
+            with st.spinner("Claude is reading your question…"):
+                details = route_question(concern)
+        except (ValueError, RuntimeError, OSError, anthropic.APIError):
+            st.warning(
+                "I couldn’t read that. Try a few words or choose an option below."
+            )
+        else:
+            choose(details["goal"], details)
+    note("Or choose one", "label")
+    for pair in (("mail", "hope"), ("lost", "pays")):
+        for col, key in zip(st.columns(2), pair):
+            label, icon = NEEDS[key]
+            if col.button(
+                label,
+                key="need_" + key,
+                icon=f":material/{icon}:",
+                width="stretch",
+                wrap=True,
+            ):
+                choose(key)
+    st.link_button(
+        "See examples and practice uploads",
+        "http://localhost:3001/",
+        icon=":material/open_in_new:",
         width="stretch",
+    )
+    note(
+        "Claude reads your words. Detroit looks up addresses. Tavily sees only public search topics."
+    )
+
+
+def source_step():
+    title(state.get("suggested_question") or "Do you have your tax bill handy?")
+    if state.need == "help":
+        note(
+            "For free application help, call the Detroit Housing Network at 866-313-2520.",
+            "hint",
+        )
+        source_link(
+            DIRECTORY["contacts"]["hope"]["url"],
+            "Detroit Housing Network",
+            DIRECTORY["last_checked"],
+        )
+    if st.button(
+        "Upload a photo", icon=":material/add_a_photo:", type="primary", width="stretch"
+    ):
+        move("photo")
+    if st.button(
+        "I don’t have it · Use my address", icon=":material/home:", width="stretch"
+    ):
+        move("address")
+
+
+def photo_step():
+    title("Can you show me what came in the mail?")
+    note(
+        "Take a photo of your Detroit tax bill, form or letter. Cover private numbers, bank details and signatures before uploading.",
+        "line",
+    )
+    upload = st.file_uploader(
+        "Choose a photo",
+        type=["jpg", "jpeg", "png", "webp"],
         label_visibility="collapsed",
-        key="intake_mode",
-        on_change=change_mode,
     )
-    source = bill_input() if mode == "Bill photo" else address_input()
-    left, right = st.columns([4, 6])
-    left.number_input(
-        "Household size",
-        min_value=1,
-        max_value=99,
-        step=1,
-        key="people",
-        on_change=invalidate,
+    image = upload.getvalue() if upload else None
+    if image:
+        from agent.mail import photo_preview
+
+        try:
+            preview = photo_preview(image)
+        except ValueError as exc:
+            st.warning(str(exc))
+            image = None
+        else:
+            with st.expander("Check my photo"):
+                st.image(preview, width="stretch")
+    if st.button(
+        "What does this mean?", type="primary", width="stretch", disabled=not image
+    ):
+        from agent.mail import read_mail
+
+        with st.status("Claude is reading your photo…", expanded=True) as status:
+            try:
+                report = read_mail(
+                    image,
+                    lambda step: status.update(
+                        label="Tavily is checking official sources…"
+                        if step == 1
+                        else "Your explanation is ready"
+                    ),
+                )
+            except ValueError as exc:
+                status.update(label="Please check the photo", state="error")
+                st.warning(str(exc))
+            except (RuntimeError, OSError, anthropic.APIError):
+                status.update(
+                    label="I couldn’t verify that page. Please try again.",
+                    state="error",
+                )
+            else:
+                state.mail = report
+                state.source = image
+                if report["reading"]["kind"] == "bill" and state.need in (
+                    "auto",
+                    "mail",
+                    "help",
+                ):
+                    state.goal = "auto"
+                state.pop("draft", None)
+                state.pop("mail_translations", None)
+                move("mail")
+    if (
+        upload is None
+        and not image
+        and st.button("Use my address instead", width="stretch")
+    ):
+        move("address")
+    note("The photo goes to Claude for reading. Tavily never receives your photo.")
+
+
+def address_step():
+    from agent.address import suggest_homes
+
+    title("Which Detroit home is yours?")
+    if state.need == "lost":
+        note(
+            "For a replacement bill, call 313-224-3560. We can still look up your parcel now.",
+            "hint",
+        )
+        source_link(
+            DIRECTORY["contacts"]["review"]["url"],
+            "Detroit Taxpayer Service Center",
+            DIRECTORY["last_checked"],
+        )
+    from agent.home_search import question_box
+
+    initial = state.get("address_query", "")
+    if initial and "house_search" not in state:
+        try:
+            homes = suggest_homes(initial)
+        except RuntimeError:
+            homes = []
+        state.house_search = (
+            initial,
+            homes,
+            "Select your home below."
+            if homes
+            else "Check the street name and try again.",
+        )
+    note("Start typing the house number. Choose the matching Detroit parcel.", "line")
+    submitted, home = question_box("house", address_only=True, initial=initial)
+    if home:
+        select_home(home)
+    if submitted is not None:
+        try:
+            homes = suggest_homes(submitted)
+        except RuntimeError:
+            st.warning("The city lookup didn’t respond. Try again in a moment.")
+        else:
+            if homes:
+                state.address_query = submitted
+                state.house_search = (submitted, homes, "Select your home below.")
+                st.rerun()
+            else:
+                st.warning(
+                    "No match. Try the house number and the first letters of your street."
+                )
+    note(
+        "Only taxable Detroit homes are shown. Public records cannot confirm your balance."
     )
-    right.number_input(
-        "Yearly income ($)",
-        min_value=0,
-        step=1000,
-        key="income",
-        on_change=invalidate,
+
+
+def homeowner_step():
+    title("Do you own this home and live in it?")
+    note("It should be your main home, even if you still have a mortgage.", "line")
+    for label, value in (
+        ("Yes, it’s my main home", True),
+        ("No or I’m not sure", False),
+    ):
+        if st.button(label, width="stretch"):
+            state.owner = value
+            advance()
+
+
+def number_step():
+    size = state.page == "people"
+    title(
+        "How many people live in your home?"
+        if size
+        else "About how much does your household earn a year?"
     )
-    st.checkbox(
-        "I own this home. It’s my main residence.",
-        key="owner",
-        on_change=invalidate,
+    note(
+        "Count yourself and everyone who lives with you."
+        if size
+        else "Use the total before taxes, in dollars. This helps check property tax relief.",
+        "line",
     )
-    run = st.button(
+    key = "people" if size else "income"
+    with st.form("answer_" + key, border=False):
+        value = st.number_input(
+            "Household size" if size else "Annual income ($)",
+            min_value=1 if size else 0,
+            max_value=99 if size else 999999999,
+            step=1 if size else 1000,
+            value=state.get(key),
+            placeholder="Number of people" if size else "Annual dollars",
+        )
+        if st.form_submit_button("Continue", type="primary", width="stretch"):
+            if value is None:
+                st.warning("Please enter a number to continue.")
+            else:
+                state[key] = value
+                advance()
+
+
+def review_step():
+    title("Does this look right?")
+    if isinstance(state.source, dict):
+        row = state.source
+        note(row["property_address"] + " · Parcel " + row["parcel_id"], "hint")
+        source_link(row["source_url"], "Detroit parcel record", date.today())
+        if state.owner:
+            owner = st.text_input(
+                "Full name for the draft (optional)",
+                value=row.get("owner_name") or "",
+                max_chars=80,
+            )
+            row["owner_name"] = owner.strip() or None
+        else:
+            row.pop("owner_name", None)
+    else:
+        with st.expander("View the photo"):
+            st.image(state.source, width="stretch")
+    details = []
+    details.append(
+        "Owner and resident" if state.owner else "Ownership or residence unconfirmed"
+    )
+    if state.owner and state.goal in ("auto", "hope"):
+        details.append(f"{state.people} in the home · {money(state.income)} a year")
+    note(" · ".join(details), "line")
+    if st.button("Change my answers", type="tertiary"):
+        state.owner = state.income = state.people = None
+        # Return to the selected home after editing, never to stale answers.
+        while state.history and state.history[-1] in ("people", "owner", "income"):
+            state.history.pop()
+        state.page = "owner"
+        st.rerun()
+    note(
+        "I’ll check official sources and prepare any relevant forms. Nothing will be submitted."
+    )
+    if st.button(
         "Prepare my forms" if state.owner else "Check my options",
         key="run",
         type="primary",
+        width="stretch",
         icon=":material/arrow_forward:",
         icon_position="right",
-        width="stretch",
-        disabled=source is None,
-    )
-    note("Claude reads your details. Tavily searches public rules only.")
-    return source, run
-
-
-def choose_help(key):
-    invalidate()
-    state.need = None if key == state.need else key
-    state.goal = state.need if state.need in ("hope", "pre", "pays") else "auto"
-    if state.need == "lost":
-        state.intake_mode = "Detroit address"
-        state.owner = False
-
-
-def change_mode():
-    invalidate()
-    if state.need == "lost":
-        state.need = None
-    if state.intake_mode == "Detroit address":
-        state.owner = False
-
-
-def welcome():
-    title("What do you need?")
-
-    for key, (question, icon, guidance) in NEEDS.items():
-        selected = state.need == key
-        st.button(
-            question,
-            key=f"need_{key}",
-            width="stretch",
-            icon=f":material/{icon}:",
-            type="primary" if selected else "secondary",
-            on_click=choose_help,
-            args=(key,),
-        )
-        if selected:
-            note(guidance, "hint")
-            if key in ("hope", "lost", "pays", "pre", "help"):
-                ref = DIRECTORY["contacts"][
-                    {"help": "hope", "lost": "review"}.get(key, key)
-                ]
-                url = {"hope": HOPE_URL, "pays": PAYS_URL}.get(key, ref["url"])
-                source_link(url, "Official guidance", DIRECTORY["last_checked"])
-            if key == "help":
-                from agent.browser_agent import TARGETS
-
-                st.link_button(
-                    "Find the city’s appointment link",
-                    TARGETS["appointment"],
-                    icon=":material/open_in_new:",
-                )
-    if not state.need:
-        note(
-            "You review the forms. Nothing gets filed automatically.",
-            "hint",
-        )
+    ):
+        analyze_source(state.source)
+        if state.get("result"):
+            move("results")
 
 
 def money(amount):
@@ -431,23 +527,20 @@ def money(amount):
 
 def steps(address=False):
     return [
-        "Match your parcel with Detroit"
-        if address
-        else "Read your tax bill with Claude Vision",
-        "Check Detroit and Wayne County sources with Tavily",
-        "Compare relief options and calculate savings with Claude",
-        "Prepare your forms and next steps",
+        "Your home matched Detroit records" if address else "Claude reads your bill",
+        "Tavily checks detroitmi.gov live",
+        "Claude builds your plan",
+        "Prepare your next steps",
     ]
 
 
 def analyze_source(source):
-    invalidate()
     progress = st.empty()
     tasks = steps(isinstance(source, dict))
 
     def update(stage):
         with progress.container():
-            title("Checking your options")
+            title("Checking your options…")
             st.progress(stage / len(tasks))
             for index, task in enumerate(tasks):
                 mark = "✓" if index < stage else str(index + 1)
@@ -460,8 +553,8 @@ def analyze_source(source):
 
         state.result = analyze(
             source,
-            state.people,
-            state.income,
+            state.people if state.owner and state.goal in ("auto", "hope") else None,
+            state.income if state.owner and state.goal in ("auto", "hope") else None,
             state.owner,
             goal=state.goal,
             progress=update,
@@ -527,11 +620,10 @@ def headline(bill, plan, docs):
             metric = tier
             text = "A dollar estimate needs the annual tax and trash fee shown on your bill."
         else:
-            metric = money(estimate)
+            label = "If approved · 2026 HOPE rules"
+            metric = "Up to " + money(estimate) + " a year"
             text = f"{tier} HOPE tier · {money(plan['tax_reduction'])} tax relief + {money(plan['fee_reduction'])} off the trash fee"
-        limit = (
-            "2026 HOPE closed Nov 6. Prepare for 2027. Your current bill is still due."
-        )
+        limit = "HOPE closed November 6, 2026. Confirm the next packet with the Board of Review. Your winter bill is still due."
         if plan.get("special_condition"):
             limit += " The 10% tier also requires a risk of tax foreclosure or at least a 20% drop in household income from the prior year."
     elif route == "pre":
@@ -577,8 +669,6 @@ def downloads(documents):
     for document in documents:
         number = document["number"]
         label = f"Download filled Form {number} · PDF"
-        if str(number) == "5739":
-            label = "Download Form 5739 · Ownership"
         st.download_button(
             label,
             document["data"],
@@ -587,8 +677,35 @@ def downloads(documents):
             on_click="ignore",
             width="stretch",
             icon=":material/download:",
-            type="primary" if str(number) != "5739" else "secondary",
+            type="primary",
         )
+        proof = document["receipt"]
+        created = (
+            datetime.fromisoformat(proof["created_at"])
+            .astimezone(ZoneInfo("America/Detroit"))
+            .strftime("%b %d · %I:%M:%S %p ET")
+        )
+        note(
+            f"Created locally · {created} · {proof['filled_count']} fields verified · Unsigned",
+            "proof",
+        )
+        with st.expander("How this PDF was created", icon=":material/verified:"):
+            note(
+                "Saved in the local outputs folder. Every filled field was read back from the PDF.",
+                "line",
+            )
+            st.code(proof["filename"], language=None, wrap_lines=True)
+            note("Verified fields · " + " · ".join(proof["filled_keys"]))
+            note("File fingerprint · SHA-256", "label")
+            st.code(proof["sha256"], language=None, wrap_lines=True)
+            st.download_button(
+                "Save creation receipt",
+                json.dumps(proof, indent=2),
+                file_name=document["filename"].removesuffix(".pdf") + ".json",
+                mime="application/json",
+                on_click="ignore",
+                width="stretch",
+            )
     if documents:
         with st.expander("Preview my filled forms", icon=":material/description:"):
             note(
@@ -667,24 +784,6 @@ def phone(contact):
     else:
         note(name + " · Phone not verified. Check the source.")
     source_link(contact["url"], "Office information", contact["checked_at"])
-
-
-def live_receipt(result):
-    audit = result["audit"]
-    tavily = audit["tavily"]
-    if tavily.get("cached"):
-        st.warning(
-            "Live check failed. Using government guidance last checked "
-            + tavily["fetched_at"][:16].replace("T", " ")
-            + " UTC. Verify before signing."
-        )
-        return
-    count = len(tavily["search"])
-    pages = len(tavily["extract"]["urls"])
-    label = "Bill read" if audit["input"] == "bill" else "Parcel matched"
-    st.html(
-        f'<div class="oys-proof"><span>✓ {label}</span><span>✓ Tavily · {count} searches · {pages} pages</span><span>{audit["total_seconds"]:.1f}s</span></div>'
-    )
 
 
 def call_guide(plan):
@@ -772,9 +871,99 @@ def evidence_panel(result):
         )
 
 
-def results(result, address):
+def status_pill(plan):
+    route = plan["route"]
+    if route == "hope" and plan.get("estimated_annual_savings_dollars"):
+        kind, text = "check", "2026 closed · Preparing for the next cycle"
+    elif route in ("hope", "pre", "pays"):
+        kind, text = "check", "Check with office"
+    else:
+        kind, text = "check", "Confirm your options with the city"
+    st.html(f'<span class="oys-pillbox {kind}">{escape(text)}</span>')
+
+
+def do_this_week(plan, bill):
+    contacts = plan.get("who_to_call") or []
+    contact = contacts[0] if contacts else None
+    parts = ['<div class="oys-week"><h3>📞 Do this week</h3>']
+    if contact:
+        number = escape(str(contact.get("phone", "")))
+        digits = "".join(c for c in number if c.isdigit())
+        if contact.get("verified") and digits:
+            parts.append(f'<a class="call" href="tel:{digits}">Call {number}</a>')
+        parts.append(f'<div class="who">{escape(str(contact.get("name", "")))}</div>')
+    script = plan.get("phone_script")
+    if script:
+        parts.append(
+            '<div class="say" dir="auto"><b>What to say</b><br> '
+            + escape(script)
+            + "</div>"
+        )
+    if plan.get("deadlines"):
+        parts.append('<div class="due">' + escape(plan["deadlines"][0]) + "</div>")
+    parts.append("</div>")
+    st.html("".join(parts))
+
+
+def form_guide(docs):
+    numbers = [str(doc["number"]) for doc in docs]
+    from agent.language import FORM_GUIDE_LANGUAGES, explain_forms
+
+    language = st.selectbox(
+        "Show my form guide in", list(FORM_GUIDE_LANGUAGES), key="guide_language"
+    )
+    cache = state.setdefault("form_guides", {})
+    cache_key = (language, tuple(numbers))
+    if cache_key not in cache:
+        try:
+            if language == "English":
+                cache[cache_key] = explain_forms(numbers, "English")
+            else:
+                with st.spinner("Claude is translating your form guide…"):
+                    cache[cache_key] = explain_forms(numbers, language)
+        except Exception:  # noqa: BLE001 - never show raw provider errors
+            st.warning(
+                "We couldn’t translate the guide right now. Here it is in English."
+            )
+            english = ("English", tuple(numbers))
+            if english not in cache:
+                try:
+                    cache[english] = explain_forms(numbers, "English")
+                except Exception:  # noqa: BLE001
+                    note("The form guide isn’t available right now.")
+                    return
+            cache_key = english
+    for form in cache[cache_key] or []:
+        steps_html = "".join(
+            f"<li><b>{escape(str(step.get('section', '')))}</b> — {escape(str(step.get('what_to_do', '')))}</li>"
+            for step in form.get("steps", [])
+        )
+        bring = "".join(
+            f"<div>☐ {escape(str(item))}</div>" for item in form.get("bring", [])
+        )
+        parts = [
+            f'<div class="oys-guide" dir="auto"><h4>Form {escape(str(form.get("number", "")))} · {escape(str(form.get("title", "")))}</h4>',
+            f"<div>{escape(str(form.get('what_it_is', '')))}</div>",
+        ]
+        if form.get("who_files_it"):
+            parts.append(
+                f'<div class="gnote">Who files it: {escape(str(form["who_files_it"]))}</div>'
+            )
+        if steps_html:
+            parts.append(f"<ol>{steps_html}</ol>")
+        if bring:
+            parts.append(f'<div class="bring"><b>Bring these</b>{bring}</div>')
+        if form.get("note"):
+            parts.append(f'<div class="gnote">{escape(str(form["note"]))}</div>')
+        parts.append("</div>")
+        st.html("".join(parts))
+
+
+def results(result):
     plan, bill, docs = result["plan"], result["bill"], result["documents"]
-    live_receipt(result)
+    title("Here’s what I found")
+    status_pill(plan)
+    do_this_week(plan, bill)
     headline(bill, plan, docs)
     route = plan["route"]
     if route in ("hope", "pre", "pays"):
@@ -788,6 +977,8 @@ def results(result, address):
             source_link(link, label, stamp)
         else:
             note(label + " · Not verified in this check")
+    if docs:
+        st.subheader(":material/description: Your forms", anchor=False)
     downloads(docs)
     if route == "hope":
         note(
@@ -795,7 +986,13 @@ def results(result, address):
         )
     if route == "pays" and docs:
         note("These are HOPE forms. Ask the county if your approval is on file.")
-    with st.expander("Who to call and what to say", icon=":material/call:"):
+    if docs:
+        with st.expander("Understand my forms", icon=":material/translate:"):
+            form_guide(docs)
+    receipt(result)
+    with st.expander(
+        "Full call script, checklist & translations", icon=":material/call:"
+    ):
         call_guide(plan)
     with st.expander("My deadlines and printout", icon=":material/event:"):
         note(plan["summary"], "line")
@@ -842,34 +1039,275 @@ def results(result, address):
         for program in plan["additional_programs"]:
             note(program, "line")
     with st.expander("Go to the official site", icon=":material/open_in_new:"):
+        filing(result, route)
         browser_options(result)
-    with st.expander(
-        "See what Claude and Tavily checked", icon=":material/fact_check:"
-    ):
-        evidence_panel(result)
-    st.button("Start another check", key="restart", on_click=reset, width="stretch")
 
 
-def reset():
-    for key in list(state.keys()):
-        del state[key]
+def filing(result, topic):
+    route = DIRECTORY["filing"][topic]
+    checked = result.get("filing_checks", {}).get(topic, {})
+    audit = result["audit"]["tavily"]
+    stamp = audit["fetched_at"]
+    if checked.get("page") and not audit["cached"]:
+        st.link_button(
+            route["title"], route["url"], icon=":material/open_in_new:", width="stretch"
+        )
+        if topic == "pre":
+            note(
+                "In person · Detroit Taxpayer Service Center, 2 Woodward Ave, Suite 130.",
+                "line",
+            )
+        if checked.get("email"):
+            email = escape(route["email"])
+            st.html(
+                f'<div class="oys-email"><a href="mailto:{email}">{email}</a></div>'
+            )
+            note(route["email_use"])
+            source_link(route["email_url"], "Official email source", stamp)
+        elif "email" in route:
+            note("Email was not verified. Call the office first.")
+    else:
+        note(
+            "I couldn’t confirm current filing instructions. Check the official page before sending anything.",
+            "pill",
+        )
+        source_link(route["url"], route["title"], DIRECTORY["last_checked"])
+
+
+def receipt(result):
+    audit = result["audit"]
+    tavily = audit["tavily"]
+    stamp = tavily["fetched_at"]
+    when = (
+        datetime.fromisoformat(stamp)
+        .astimezone(ZoneInfo("America/Detroit"))
+        .strftime("%b %d, %Y · %I:%M %p ET")
+    )
+    if tavily.get("cached"):
+        st.warning(
+            "Live check unavailable. Using previously verified public sources from "
+            + when
+            + ". Confirm with the office."
+        )
+    else:
+        count = len(tavily["search"])
+        pages = len(tavily["extract"]["urls"])
+        note(
+            f"✓ Claude + Tavily · {count} searches · {pages} official pages · {when}",
+            "proof",
+        )
+    with st.expander("See Tavily sources and checks", icon=":material/fact_check:"):
+        if state.get("routing"):
+            trace = state.routing[-1]
+            note(
+                f"Claude read your question · {trace['model']} · {trace['seconds']:.1f}s"
+            )
+        if "reading" in result:
+            note("Document read by " + audit["claude"][-1]["model"])
+            for q in tavily["search"]:
+                note(q["query"])
+            for item in result["sources"]:
+                source_link(item["url"], item["title"], item.get("fetched_at", stamp))
+        else:
+            evidence_panel(result)
+
+
+def draft_step():
+    from agent.mail import confirmed_fields
+    from agent.pipeline import prepare_form
+
+    original = state.mail["reading"]
+    number = original["kind"]
+    title(f"Shall I fill in Form {number}?")
+    note(
+        "Check these details first. You’ll finish the private questions and signature yourself.",
+        "line",
+    )
+    if number == "5737":
+        note(
+            "This is one part of Detroit’s HOPE packet. Confirm the current packet with the Board of Review.",
+            "pill",
+        )
+    with st.form("confirm_fields", border=False):
+        name = st.text_input(
+            "Owner’s full name", value=original["owner_name"] or "", max_chars=80
+        )
+        address = st.text_input(
+            "Detroit property address",
+            value=original["property_address"] or "",
+            placeholder="Street, Detroit, MI and ZIP",
+            max_chars=120,
+        )
+        parcel = st.text_input(
+            "Parcel ID", value=original["parcel_id"] or "", max_chars=24
+        )
+        consent = st.checkbox("I checked the details and this is my primary home.")
+        if st.form_submit_button("Create my draft", type="primary", width="stretch"):
+            if not consent:
+                st.warning(
+                    "Check the details and confirm this is your primary home first."
+                )
+            else:
+                try:
+                    fields = confirmed_fields(name, address, parcel)
+                    state.draft = prepare_form(number, fields)
+                except ValueError as exc:
+                    st.warning(str(exc))
+                except (OSError, RuntimeError, KeyError):
+                    st.warning(
+                        "I couldn’t fill this revision. Call the office before using it."
+                    )
+                else:
+                    move("ready")
+
+
+def mail_results():
+    from agent.language import LANGUAGES, translate_plan
+    from agent.mail import TITLES
+
+    result = state.mail
+    reading = result["reading"]
+    kind = reading["kind"]
+    title("Here’s what your mail means")
+    note(TITLES[kind], "label")
+    amount = reading.get("prior_balance")
+    if amount is not None and kind in ("bill", "pays"):
+        note(
+            "Older balance printed on the page · "
+            + money(amount)
+            + " · Confirm with Wayne County.",
+            "pill",
+        )
+    language = st.selectbox(
+        "Read this explanation in", ["English", *LANGUAGES], key="letter_language"
+    )
+    views = state.setdefault("mail_translations", {})
+    if language != "English" and language not in views:
+        try:
+            with st.spinner("Claude is translating the explanation…"):
+                views[language] = translate_plan(result["plan"], language)
+        except (ValueError, RuntimeError, OSError, anthropic.APIError):
+            st.warning(
+                "I couldn’t verify that translation. The original explanation is below."
+            )
+    view = views.get(language, result["plan"])
+    st.html('<div class="oys-reading" dir="auto">' + escape(view["summary"]) + "</div>")
+    if reading["action_date"]:
+        deadline = date.fromisoformat(reading["action_date"])
+        past = deadline < datetime.now(ZoneInfo("America/Detroit")).date()
+        note(
+            ("Date passed · " if past else "Date on your page · ")
+            + deadline.strftime("%B %d, %Y")
+            + " · Confirm with the office.",
+            "pill",
+        )
+    if view["document_checklist"]:
+        with st.expander(
+            "What the page asks you to do", expanded=language != "English"
+        ):
+            for instruction in view["document_checklist"]:
+                st.html('<div dir="auto">• ' + escape(instruction) + "</div>")
+    st.html('<div dir="auto" class="oys-hint">' + escape(view["next_step"]) + "</div>")
+    if kind in ("5737", "2368"):
+        if st.button(
+            f"Help me fill out Form {kind}",
+            type="primary",
+            width="stretch",
+            icon=":material/edit_document:",
+        ):
+            move("draft")
+        with st.expander(
+            "Translate or explain each section", icon=":material/translate:"
+        ):
+            form_guide([{"number": kind}])
+    elif kind == "bill":
+        if st.button(
+            "Check my options and prepare forms", type="primary", width="stretch"
+        ):
+            advance()
+    elif kind == "5739":
+        source_link(
+            "https://www.michigan.gov/treasury/-/media/Project/Websites/treasury/STC/Bulletins/2025/Bulletin-17-of-2025---Poverty-Exemption.pdf",
+            "Michigan’s change to Form 5737",
+            DIRECTORY["last_checked"],
+        )
+    elif st.button("Check this home by address", width="stretch"):
+        state.goal = result["topic"] if result["topic"] != "review" else "auto"
+        move("address")
+    phone({**result["contact"], "checked_at": result["audit"]["tavily"]["fetched_at"]})
+    filing(result, result["topic"])
+    with st.expander("What to say when you call", icon=":material/call:"):
+        st.html('<div dir="auto">' + escape(view["phone_script"]) + "</div>")
+    receipt(result)
+
+
+def ready_step():
+    title("Your draft is ready")
+    note(
+        "Review the PDF, complete the blanks and sign only if everything is correct. Nothing has been sent.",
+        "hint",
+    )
+    downloads([state.draft])
+    with st.expander("Translate or explain each section", icon=":material/translate:"):
+        form_guide([state.draft])
+    phone(state.mail["contact"])
+    filing(state.mail, state.mail["topic"])
+    receipt(state.mail)
+
+
+PAGES = {
+    "start": ("Your question", 0.1, start),
+    "source": ("Your document", 0.24, source_step),
+    "photo": ("Your photo", 0.32, photo_step),
+    "address": ("Your address", 0.32, address_step),
+    "mail": ("Your explanation", 0.65, mail_results),
+    "draft": ("Check your details", 0.85, draft_step),
+    "ready": ("Your draft", 1.0, ready_step),
+    "owner": ("Your home", 0.52, homeowner_step),
+    "people": ("Your household", 0.65, number_step),
+    "income": ("Your household", 0.76, number_step),
+    "review": ("Review", 0.88, review_step),
+    "results": ("Your plan", 1.0, lambda: results(state.result)),
+}
 
 
 def main():
     st.set_page_config(
-        page_title="OnYourSide Detroit", page_icon=":material/home:", layout="wide"
+        page_title="OnYourSide Detroit", page_icon=":material/home:", layout="centered"
     )
+    for key, value in {
+        "page": "start",
+        "history": [],
+        "need": "auto",
+        "goal": "auto",
+        "people": None,
+        "income": None,
+        "owner": None,
+    }.items():
+        state.setdefault(key, value)
     header()
-    left, right = st.columns([0.44, 0.56])
-    with left, st.container(key="intake"):
-        source, run = intake()
-    with right, st.container(key="plan"):
-        if run and source is not None:
-            analyze_source(source)
-        if state.get("result"):
-            results(state.result, isinstance(source, dict))
-        else:
-            welcome()
+    label, fraction, render = PAGES[state.page]
+    if state.page != "start":
+        left, right = st.container(key="nav").columns(2)
+        left.button(
+            "Back", icon=":material/arrow_back:", type="tertiary", on_click=back
+        )
+        right.button(
+            "Start over",
+            icon=":material/refresh:",
+            type="tertiary",
+            on_click=reset,
+            key="restart",
+        )
+        st.progress(fraction, text=label)
+    with st.container(
+        key="plan_out" if state.page in ("mail", "results", "ready") else "intake"
+    ):
+        render()
+    from agent.hope_monitor import render_monitor
+
+    if state.page in ("start", "results", "ready", "mail"):
+        render_monitor()
     note("Independent Detroit guide · Not legal advice. Nothing is submitted for you.")
 
 

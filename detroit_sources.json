@@ -28,7 +28,7 @@
     "board": {
       "name": "Detroit Board of Review",
       "phone": "313-628-0722",
-      "note": "Questions about a pending application or decision. BoardofReview@detroitmi.gov",
+      "note": "Ask about a pending HOPE application or decision.",
       "url": "https://detroitmi.gov/government/boards/property-assessment-board-review"
     },
     "network": {
@@ -48,6 +48,37 @@
       "phone": "211",
       "note": "Ask for free Detroit housing and foreclosure prevention assistance.",
       "url": "https://www.michigan.gov/en/mdhhs/assistance-programs/housing-and-homeless-services"
+    }
+  },
+  "filing": {
+    "pre": {
+      "office": "pre",
+      "title": "How to file Form 2368",
+      "url": "https://detroitmi.gov/departments/office-chief-financial-officer/ocfo-divisions/office-assessor/office-assessor-faqs",
+      "email": "AssessorsSalesTeam@detroitmi.gov",
+      "email_url": "https://detroitmi.gov/sites/detroitmi.localhost/files/2026-01/PRE%20Adjustment%20Documentation%20Letter%2825%29.pdf",
+      "email_use": "Form 2368 submissions. Ask how to send sensitive information securely first."
+    },
+    "hope": {
+      "office": "board",
+      "title": "Detroit HOPE application and deadlines",
+      "url": "https://detroitmi.gov/government/mayors-office/chief-financial-officer/homeowners-property-exemption-hope",
+      "email": "BoardofReview@detroitmi.gov",
+      "email_url": "https://detroitmi.gov/node/80326",
+      "email_use": "Questions or paper packet requests only. Do not email a completed HOPE application."
+    },
+    "pays": {
+      "office": "pays",
+      "title": "Wayne County payment and plan options",
+      "url": "https://www.waynecountymi.gov/Government/Elected-Officials/Treasurer/Making-A-Tax-Payment",
+      "email": "wctopaymentplans@waynecountymi.gov",
+      "email_url": "https://www.waynecountymi.gov/Government/Elected-Officials/Treasurer/Making-A-Tax-Payment",
+      "email_use": "Payment plan questions and applications only. Never email a payment."
+    },
+    "review": {
+      "office": "review",
+      "title": "Detroit property tax payments",
+      "url": "https://detroitmi.gov/departments/office-chief-financial-officer/ocfo-divisions/office-treasury/paydetroit365-pay-property-tax"
     }
   }
 }

@@ -37,6 +37,40 @@ PAGES = {
 for contact in DIRECTORY["contacts"].values():
     PAGES.setdefault(contact["url"], contact["name"] + " • Contact information")
 
+for route in DIRECTORY["filing"].values():
+    PAGES.setdefault(route["url"], route["title"])
+    if "email_url" in route:
+        PAGES.setdefault(route["email_url"], "Detroit • Assessor contact for Form 2368")
+
+
+def filing_checks(raw):
+    """Only display a directory email when official pages support its specific use."""
+    checks = {}
+    for topic, route in DIRECTORY["filing"].items():
+        page = raw.get(route["url"], "").casefold()
+        address = route.get("email")
+        contact = raw.get(route.get("email_url"), "").casefold()
+        verified = bool(
+            address
+            and re.search(
+                r"(?<![\w.+-])" + re.escape(address.casefold()) + r"(?![\w-]|\.\w)",
+                contact,
+            )
+            and page
+        )
+        if topic == "pre":
+            verified = (
+                verified
+                and "electronically via email" in page
+                and "principal residence" in page
+            )
+        elif topic == "hope":
+            verified = verified and "application can also be mailed" in contact
+        elif topic == "pays":
+            verified = verified and "apply for a payment plan" in contact
+        checks[topic] = {"page": bool(page), "email": verified}
+    return checks
+
 
 def official_url(url):
     """Never send an off-list extract URL or surface an off-list search result."""
@@ -187,6 +221,13 @@ def _live(focus, started):
         if url not in raw:
             continue
         sources.append({"title": title, "url": url, "fetched_at": fetched_at})
+        if (
+            url
+            in {route.get("email_url") for route in DIRECTORY["filing"].values()}
+            | {DIRECTORY["filing"][k]["url"] for k in ("pre", "review")}
+            and url != VETERANS_URL
+        ):
+            continue  # Only the filing checks use these pages. Keep unrelated text out of benefit math.
         excerpt = _excerpt(raw[url])
         if url == VETERANS_URL:
             # Keep the filing instructions even when long general Board FAQs precede them.
@@ -225,6 +266,7 @@ def _live(focus, started):
     return {
         "appointment_url": APPOINTMENT_URL,
         "contacts": contacts,
+        "filing_checks": filing_checks(raw),
         "sources": sources,
         "extracted_context": "\n\n".join(context),
         "audit": {

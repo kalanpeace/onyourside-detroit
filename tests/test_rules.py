@@ -7,11 +7,12 @@ from unittest import TestCase
 
 from PIL import Image, UnidentifiedImageError
 from pydantic import ValidationError
+from pypdf import PdfReader
 
 from agent.address import FIELDS, _where
 from agent.extract_bill import Bill, image_block, parse_json
-from agent.pipeline import parcel_bill
-from agent.strategize import screen
+from agent.pipeline import FORMS, parcel_bill, prepare_documents, prepare_form
+from agent.strategize import Fields, screen
 
 # Detroit's 2026 annual income limits, two rows only. The city prints one
 # increment with a comma before the cents. Keep that regression case.
@@ -24,6 +25,61 @@ BILL = {"annual_tax_estimate": 2450, "solid_waste_fee": 250}
 
 
 class Screening(TestCase):
+    def test_current_hope_form_includes_the_affirmation(self):
+        path = Path(__file__).resolve().parents[1] / "assets/form_5737_blank.pdf"
+        first = PdfReader(path).pages[0].extract_text()
+        self.assertIn("PART 3: AFFIRMATION OF OWNERSHIP, OCCUPANCY", first)
+        self.assertIn("5737", FORMS)
+        self.assertNotIn("5739", FORMS)
+        with self.assertRaises(ValueError):
+            prepare_form("5739", {})
+
+    def test_skipping_financial_answers_never_assumes_zero_income(self):
+        bill = {**BILL, "principal_residence_percent": 0, "delinquent_balance": 640}
+        for owner, goal, route in (
+            (False, "pre", "review"),
+            (False, "pays", "review"),
+            (False, "auto", "review"),
+            (True, "auto", "pre"),
+            (True, "pre", "pre"),
+            (True, "pays", "pays"),
+            (True, "review", "review"),
+        ):
+            for size, income in ((None, None), (2, None), (None, 0)):
+                with self.subTest(owner=owner, goal=goal, size=size, income=income):
+                    facts = screen(bill, size, income, owner, "", goal)
+                    self.assertEqual(facts["route"], route)
+                    self.assertFalse(facts["income_screened"])
+                    self.assertEqual(facts["hope_exemption_tier"], "0%")
+                    for key in (
+                        "income_limit",
+                        "tax_reduction",
+                        "fee_reduction",
+                        "estimated_annual_savings_dollars",
+                    ):
+                        self.assertIsNone(facts[key])
+                    if route != "pre":
+                        self.assertEqual(prepare_documents(facts), [])
+
+    def test_zero_income_is_a_real_answer(self):
+        facts = screen(BILL, 2, 0, True, LIMITS)
+        self.assertTrue(facts["income_screened"])
+        self.assertEqual(facts["hope_exemption_tier"], "100%")
+        self.assertEqual(facts["estimated_annual_savings_dollars"], 2575)
+        self.assertEqual(screen(BILL, None, None, True, "", "hope")["route"], "review")
+
+    def test_optional_form_inputs_are_nullable_and_typed(self):
+        values = {
+            "owner_name": None,
+            "property_address": None,
+            "parcel_id": None,
+            "household_size": None,
+            "annual_income": None,
+        }
+        self.assertEqual(Fields.model_validate(values).model_dump(), values)
+        with self.assertRaises(ValidationError):
+            Fields.model_validate({**values, "annual_income": "unknown"})
+
     def test_each_limit_inclusive_then_one_cent_over(self):
         for cap, tier, above in (
             (26015, "100%", "75%"),

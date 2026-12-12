@@ -4,20 +4,21 @@ import hashlib
 import io
 from datetime import UTC, datetime
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from threading import Lock
 from time import monotonic
 
 import pypdfium2 as pdfium
+from pypdf import PdfReader
 
-from agent.affirmation import fill_affirmation
 from agent.extract_bill import Bill, extract_bill
-from agent.fill_pdf import fill_pdf, fill_pre
+from agent.fill_pdf import FORMS as TEMPLATES
+from agent.fill_pdf import ROOT, _fields, fill_pdf, fill_pre
 from agent.research_detroit import research_detroit
 from agent.strategize import strategize
 
 FORMS = {
-    "5737": ("Property tax exemption application", fill_pdf),
-    "5739": ("Ownership and occupancy affirmation", fill_affirmation),
+    "5737": ("Property tax exemption application and affirmation", fill_pdf),
     "2368": ("Principal Residence Exemption affidavit", fill_pre),
 }
 # PDFium isn't thread-safe. Serialize the short write/read/render step across local sessions.
@@ -37,30 +38,101 @@ def preview(content: bytes, page_number: int) -> bytes:
     return png.getvalue()
 
 
-def prepare_documents(plan):
-    fields = plan["form_5737_fields"]
-    numbers = []
-    if plan["route"] == "pre":
-        numbers = ["2368"]
-    elif plan["route"] in ("hope", "pays") and plan["hope_exemption_tier"] != "0%":
-        numbers = ["5737", "5739"]
-    documents = []
+def _verified_keys(number, fields, content):
+    """Read the saved PDF back. Reject extra answers, changed values or new ink."""
+    source = (ROOT / "assets" / f"form_{number}_blank.pdf").read_bytes()
+    if hashlib.sha256(source).hexdigest() != TEMPLATES[number][2]:
+        raise ValueError(
+            "The state form has changed. Check this revision before filling it."
+        )
+    blank = PdfReader(io.BytesIO(source))
+    draft = PdfReader(io.BytesIO(content))
+    expected = {
+        key: text for key, (text, *_) in _fields(fields, number).items() if text
+    }
+    if number == "2368" and "Local Unit" in expected:
+        expected["Check Box2"] = "/No"  # Treasury's export value for City.
+    widgets = draft.get_fields() or {}
+    actual = {
+        key: str(widget["/V"])
+        for key, widget in widgets.items()
+        if widget.get("/V") not in (None, "", "/Off")
+    }
+    if (
+        not expected
+        or actual != expected
+        or widgets.keys() != (blank.get_fields() or {}).keys()
+    ):
+        raise ValueError(
+            "I couldn't verify all the draft fields. Please review the blank form."
+        )
+    # Signature lines are printed on the official pages. Only the guide is new.
+    if len(draft.pages) != len(blank.pages) + 1 or any(
+        filled.get_contents().get_data() != original.get_contents().get_data()
+        or len(filled.annotations or []) != len(original.annotations or [])
+        for filled, original in zip(draft.pages[1:], blank.pages, strict=True)
+    ):
+        raise ValueError(
+            "The original pages changed. I couldn't verify the signature lines."
+        )
+    return sorted(actual)
+
+
+def prepare_form(number: str | int, fields: dict) -> dict:
+    """Prepare one current state form. Keep all declarations and signatures blank."""
+    number = str(number)
+    if number not in FORMS:
+        raise ValueError(
+            "Choose current Michigan Form 5737 or 2368 to prepare a draft."
+        )
+    title, fill = FORMS[number]
     with PDF_LOCK:
-        for number in numbers:
-            title, fill = FORMS[number]
-            path = fill(fields)
-            path.chmod(0o600)
+        created = datetime.now(UTC)
+        folder = ROOT / "outputs"
+        folder.mkdir(exist_ok=True)
+        # Reserve a unique, owner-only file without putting any household details in the name.
+        with NamedTemporaryFile(
+            dir=folder,
+            prefix=f"draft_{number}_{created:%Y%m%dT%H%M%SZ}_",
+            suffix=".pdf",
+            delete=False,
+        ) as reserved:
+            path = Path(reserved.name)
+        verified = False
+        try:
+            fill(fields, output_path=path)
             content = path.read_bytes()
-            documents.append(
-                {
-                    "number": number,
-                    "title": title,
-                    "filename": path.name,
-                    "data": content,
-                    "preview": preview(content, 0 if number == "5739" else 1),
-                }
-            )
-    return documents
+            keys = _verified_keys(number, fields, content)
+            image = preview(content, 1)
+            verified = True
+        finally:
+            if not verified:
+                path.unlink(missing_ok=True)
+        return {
+            "number": number,
+            "title": title,
+            "filename": path.name,
+            "data": content,
+            "preview": image,
+            "receipt": {
+                "filename": path.name,
+                "created_at": created.isoformat(timespec="seconds"),
+                "sha256": hashlib.sha256(content).hexdigest(),
+                "form": number,
+                "filled_count": len(keys),
+                "filled_keys": keys,
+                "submitted": False,
+            },
+        }
+
+
+def prepare_documents(plan):
+    if plan["route"] == "pre":
+        return [prepare_form("2368", plan["form_5737_fields"])]
+    if plan["route"] in ("hope", "pays") and plan["hope_exemption_tier"] != "0%":
+        # Treasury revision 10-25 includes the affirmation in Part 3 of Form 5737.
+        return [prepare_form("5737", plan["form_5737_fields"])]
+    return []
 
 
 def parcel_bill(parcel):
@@ -85,8 +157,8 @@ def parcel_bill(parcel):
 
 def analyze(
     image: bytes | dict | Path,
-    household_size: int,
-    annual_income: int,
+    household_size: int | None,
+    annual_income: float | None,
     owns_and_occupies: bool,
     *,
     progress=lambda stage: None,
@@ -183,6 +255,7 @@ def analyze(
     return {
         "bill": bill,
         "plan": plan,
+        "filing_checks": research.get("filing_checks", {}),
         "sources": sources,
         "documents": documents,
         "audit": audit,

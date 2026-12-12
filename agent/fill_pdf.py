@@ -194,8 +194,8 @@ def _cover(fields, number):
         )
         steps = [
             (
-                "Check your property details",
-                "Compare your name, address and parcel number with your bill.",
+                "Check your property details and Part 3",
+                "Read the built-in affirmation before checking any boxes.",
             ),
             (
                 "Complete every applicable section",

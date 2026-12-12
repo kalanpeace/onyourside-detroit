@@ -1,0 +1,53 @@
+{
+  "last_checked": "2026-12-12",
+  "contacts": {
+    "hope": {
+      "name": "Detroit Housing Network",
+      "phone": "866-313-2520",
+      "note": "Press 3 for a housing specialist and free HOPE help.",
+      "url": "https://detroitmi.gov/departments/housing-and-revitalization-department/detroit-housing-resource-helpline"
+    },
+    "pays": {
+      "name": "Wayne County Treasurer",
+      "phone": "313-224-5990",
+      "note": "Ask about prior-year taxes, foreclosure dates and Pay As You Stay.",
+      "url": "https://detroitmi.gov/news/behind-detroit-property-taxes-hope-and-pays-may-help-you-keep-your-home"
+    },
+    "pre": {
+      "name": "Detroit Office of the Assessor",
+      "phone": "313-224-3035",
+      "note": "Check the exemption on file before signing Form 2368.",
+      "url": "https://detroitmi.gov/departments/office-chief-financial-officer/ocfo-divisions/office-assessor"
+    },
+    "review": {
+      "name": "Detroit Taxpayer Service Center",
+      "phone": "313-224-3560",
+      "note": "Ask about the bill or request a copy. 2 Woodward Ave, Suite 130.",
+      "url": "https://detroitmi.gov/departments/office-chief-financial-officer/detroit-taxpayer-service-center-dtsc"
+    },
+    "board": {
+      "name": "Detroit Board of Review",
+      "phone": "313-628-0722",
+      "note": "Questions about a pending application or decision. BoardofReview@detroitmi.gov",
+      "url": "https://detroitmi.gov/government/boards/property-assessment-board-review"
+    },
+    "network": {
+      "name": "Local housing assistance",
+      "phone": "313-244-0274",
+      "note": "Ask about HOPE, PAYS and the Detroit Tax Relief Fund.",
+      "url": "https://detroitmi.gov/node/80326"
+    },
+    "legal": {
+      "name": "United Community Housing Coalition",
+      "phone": "313-963-3310",
+      "note": "Ask about free Detroit foreclosure prevention help.",
+      "url": "https://detroitmi.gov/departments/detroit-health-department/programs-and-services/sisterfriends-detroit/resources-and-services"
+    },
+    "community": {
+      "name": "Michigan 211",
+      "phone": "211",
+      "note": "Ask for free Detroit housing and foreclosure prevention assistance.",
+      "url": "https://www.michigan.gov/en/mdhhs/assistance-programs/housing-and-homeless-services"
+    }
+  }
+}

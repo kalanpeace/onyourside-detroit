@@ -2,7 +2,7 @@
 
 ## Run / test / lint
 - Run: source .venv/bin/activate && streamlit run app.py
-- Test: python -m unittest discover -s tests && python -m scripts.demo
+- Test: python -m unittest discover -s tests && python test_pipeline.py
 - Lint: ruff check . && ruff format --check .
 
 ## Rules

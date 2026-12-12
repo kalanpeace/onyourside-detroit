@@ -28,7 +28,7 @@ SUFFIXES = {
 DIRECTIONS = {"EAST": "E", "WEST": "W", "NORTH": "N", "SOUTH": "S"}
 
 
-def _where(address):
+def _parts(address):
     # Restrict ArcGIS SQL to a street number and a small alphabet of literal names.
     if not isinstance(address, str) or len(address) > 140:
         return None
@@ -43,6 +43,14 @@ def _where(address):
     words = match[1].split()
     if len(words) > 2:
         words[1] = DIRECTIONS.get(words[1], words[1])
+    return words, match[2]
+
+
+def _where(address):
+    parsed = _parts(address)
+    if not parsed:
+        return None
+    words, zip_code = parsed
     suffix = SUFFIXES.get(words[-1], words[-1])
     # Some Detroit addresses omit the street suffix entirely (e.g. Roselawn).
     if len(words) > 2 and suffix in SUFFIXES.values():
@@ -53,12 +61,12 @@ def _where(address):
         names = [root, *(f"{root} {s}" for s in SUFFIXES.values())]
     options = ", ".join(f"'{name}'" for name in names)
     where = f"address IN ({options})"
-    if match[2]:
-        where += f" AND zip_code = '{match[2]}'"
+    if zip_code:
+        where += f" AND zip_code = '{zip_code}'"
     return where
 
 
-def _url(where):
+def _url(where, *, suggestions=False):
     return (
         LAYER
         + "/query?"
@@ -68,7 +76,12 @@ def _url(where):
                 "outFields": FIELDS,
                 "returnGeometry": "false",
                 "resultRecordCount": 5,
-                "f": "pjson",
+                "f": "json" if suggestions else "pjson",
+                **(
+                    {"orderByFields": "address ASC,parcel_number ASC"}
+                    if suggestions
+                    else {}
+                ),
             }
         )
     )
@@ -101,19 +114,67 @@ def _property(row):
     return result
 
 
-def lookup_address(address: str) -> list[dict]:
-    """Return up to five exact Detroit parcel matches for the homeowner to review."""
-    where = _where(address)
+def _query(where, *, suggestions=False):
     if not where:
         return []
     try:
-        with urlopen(_url(where), timeout=20) as response:
+        with urlopen(
+            _url(where, suggestions=suggestions), timeout=9 if suggestions else 20
+        ) as response:
             payload = json.load(response)
-        rows = [f["attributes"] for f in payload["features"][:5]]
+        rows = [f["attributes"] for f in payload["features"]]
+        if suggestions:
+            # Check again before displaying results if the parcel service changes.
+            rows = [
+                row
+                for row in rows
+                if str(row.get("property_class")) in {"401", "407"}
+                and row.get("tax_status") == "TAXABLE"
+            ]
+            rows.sort(
+                key=lambda r: (str(r.get("address")), str(r.get("parcel_number")))
+            )
         return [
-            _property(r) for r in rows if r.get("address") and r.get("parcel_number")
+            _property(r)
+            for r in rows[:5]
+            if r.get("address") and r.get("parcel_number")
         ]
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise RuntimeError(
             "Detroit’s parcel service could not be reached. Please retry or upload your bill."
         ) from exc
+
+
+def lookup_address(address: str) -> list[dict]:
+    """Return up to five exact Detroit parcel matches for the homeowner to review."""
+    return _query(_where(address))
+
+
+def suggest_homes(address: str) -> list[dict]:
+    """Up to five taxable Detroit homes or condos from a house number and street prefix."""
+    if not isinstance(address, str) or len(address) > 140:
+        return []
+    # Convert common unit notation before applying the same strict input whitelist.
+    clean = re.sub(r"\s+(?:apt\.?|unit|#)\s*(?=\d)", " ", address, flags=re.IGNORECASE)
+    parsed = _parts(clean)
+    if not parsed:
+        return []
+    words, zip_code = parsed
+    street_start = 2 if words[1] in DIRECTIONS.values() else 1
+    suffix_at = -2 if words[-1][0].isdigit() else -1
+    if (
+        len(words) + suffix_at > street_start
+        and SUFFIXES.get(words[suffix_at], words[suffix_at]) in SUFFIXES.values()
+    ):
+        del words[suffix_at]
+    if len(re.findall("[A-Z]", "".join(words[street_start:]))) < 2:
+        return []
+    # Anchor on the indexed uppercase address. Detroit often omits the street suffix.
+    prefix = " ".join(words)
+    where = (
+        f"address LIKE '{prefix}%' AND property_class IN ('401','407')"
+        " AND tax_status = 'TAXABLE'"
+    )
+    if zip_code:
+        where += f" AND zip_code = '{zip_code}'"
+    return _query(where, suggestions=True)

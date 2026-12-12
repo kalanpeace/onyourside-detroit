@@ -9,12 +9,15 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from playwright.sync_api import Error as BrowserError
+from playwright.sync_api import TimeoutError as BrowserTimeout
 from playwright.sync_api import sync_playwright
 
-# The original /DetroitHope address returns 404. This is the City's linked scheduler.
+# The city's appointment link leaves .gov. Highlight it, but never follow it automatically.
+HOPE = "https://detroitmi.gov/government/mayors-office/chief-financial-officer/homeowners-property-exemption-hope"
+GOVERNMENT_HOSTS = {"detroitmi.gov", "waynecountymi.gov", "michigan.gov"}
 TARGETS = {
-    "hope_portal": "https://detroitmi.gov/government/mayors-office/chief-financial-officer/homeowners-property-exemption-hope",
-    "appointment": "https://detroithousingnetwork.my.site.com/DetroitHOPE/s/",
+    "hope_portal": HOPE,
+    "appointment": HOPE,
     "pays": "https://www.waynecountymi.gov/Government/Elected-Officials/Treasurer/Payment-Plans",
     "pre": "https://www.michigan.gov/en/taxes/property/forms/instructions/principal-residence-exemption-forms",
 }
@@ -41,8 +44,8 @@ FOCUS = {
         "Check the highlighted application deadline.",
     ),
     "appointment": (
-        r"appointments for the \d{4} HOPE|property tax assistance counseling",
-        "Check the appointment schedule.",
+        r"schedule a HOPE appointment",
+        "The city’s appointment link is highlighted. Check availability before planning a visit.",
     ),
     "pays": (
         r"^Pay As You Stay \(PAYS\)$",
@@ -50,6 +53,36 @@ FOCUS = {
     ),
     "pre": (r"^2368$", "Select Form 2368 for the principal residence affidavit."),
 }
+
+
+def allowed_url(url: str) -> bool:
+    """Match exact HTTPS government hosts, with optional www. No credentials or ports."""
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return False
+    return (
+        parts.scheme == "https"
+        and parts.netloc.lower().removeprefix("www.") in GOVERNMENT_HOSTS
+    )
+
+
+def _guard(route):
+    """No mutations. Inspect every document before Chromium can follow a redirect."""
+    req = route.request
+    if req.method not in {"GET", "HEAD"}:
+        return route.abort()
+    if not req.is_navigation_request():
+        return route.continue_()
+    if not allowed_url(req.url):
+        return route.abort()
+    try:
+        response = route.fetch(max_redirects=0, timeout=18000)
+        if 300 <= response.status < 400:
+            return route.abort()
+        return route.fulfill(response=response)
+    except BrowserError:
+        return route.abort()
 
 
 def _reference(context, bill):
@@ -108,25 +141,36 @@ def _prefill(page, bill):
 
 
 def _review(context, bill, target):
+    url = TARGETS.get(target, "")
+    if not allowed_url(url):
+        raise ValueError("Choose an official Detroit, Wayne County or Michigan page.")
+    context.route("**/*", _guard)
     page = context.new_page()
     page.set_default_timeout(6000)
-    url = TARGETS[target]
     response = page.goto(url, wait_until="domcontentloaded", timeout=23000)
-    if not response or not response.ok or urlsplit(page.url)[:2] != urlsplit(url)[:2]:
-        raise RuntimeError(
-            "The official page was unavailable or redirected. Please open the link manually."
-        )
+    if not response or not response.ok or page.url != url:
+        raise RuntimeError("The official page changed or is unavailable.")
     pattern, tip = FOCUS[target]
-    focus = page.get_by_text(re.compile(pattern, re.IGNORECASE)).first
+    matched = re.compile(pattern, re.IGNORECASE)
+    focus = (
+        page.locator("a").filter(has_text=matched)
+        if target == "appointment"
+        else page.get_by_text(matched)
+    ).first
     focus.wait_for(state="visible", timeout=11000)
     text = " ".join(focus.inner_text().split())
-    if target == "appointment" and "appointments for the" in text.lower():
-        tip = text.split("Call (")[0].strip()[:145]
+    closed = (
+        target == "hope_portal" and "deadline" in text.lower() and "was" in text.lower()
+    )
+    if closed:
+        tip = "This HOPE application period has closed. Keep your draft for the next cycle."
     if target == "pays":
         focus = focus.locator('xpath=ancestor::a[@role="button"][1]')
     if target == "pre":
         focus = focus.locator("xpath=ancestor::tr[1]")
-    filled = _prefill(page, bill) if target in {"hope_portal", "appointment"} else []
+    if page.url != url:
+        raise RuntimeError("The official page changed.")
+    filled = _prefill(page, bill) if target == "hope_portal" and not closed else []
     if not filled:
         _reference(context, bill)
         page.bring_to_front()
@@ -138,13 +182,11 @@ def _review(context, bill, target):
         el.scrollIntoView({block:'center',behavior:'instant'});
     }""")
     if filled:
-        note = "Review your pre-filled info and click Submit when ready."
+        note = "Check the prefilled details before deciding whether to file."
         detail = "Filled " + ", ".join(filled) + "."
     else:
         note = tip
-        detail = (
-            "This page has no matching fields. Review your details in the other tab."
-        )
+        detail = "Your private details are in the other tab."
     page.evaluate(
         """([note,detail]) => {
         const bar = document.createElement('aside');
@@ -153,10 +195,10 @@ def _review(context, bill, target):
         bar.style.cssText='position:fixed;z-index:2147483647;top:14px;left:50%;transform:translateX(-50%);'
           +'width:min(90vw,900px);background:#07593e;color:white;padding:16px 21px;'
           +'border-radius:14px;box-shadow:0 6px 32px #142f2544;font:600 16px/1.45 system-ui;text-align:left';
-        bar.textContent='OnYourSide Agent Paused — ' + note;
+        bar.textContent='Review paused · Nothing submitted';
         const line = document.createElement('div');
         line.style.cssText='font:400 15px/1.5 system-ui;color:#d9f8e9;margin-top:4px';
-        line.textContent=detail + ' Nothing submitted.';
+        line.textContent=note + ' ' + detail;
         bar.append(line);
         document.body.append(bar);
     }""",
@@ -167,7 +209,7 @@ def _review(context, bill, target):
         "target": target,
         "url": page.url,
         "fields": filled,
-        "message": f"{note} {detail} Nothing submitted.",
+        "message": f"Review paused · Nothing submitted. {note} {detail}",
     }
 
 
@@ -189,13 +231,17 @@ def _worker(target):
         browser = pw.chromium.launch(
             headless=False, slow_mo=250, executable_path=str(BRAVE)
         )
-        context = browser.new_context(no_viewport=True)
+        context = browser.new_context(no_viewport=True, service_workers="block")
         try:
             result = _review(context, bill, target)
-        except (RuntimeError, BrowserError):
+        except BrowserTimeout:
             result = _error(
                 target,
-                "Could not verify the official section. Check the page manually. Nothing submitted.",
+                "The page took too long. Try the direct link. Nothing submitted.",
+            )
+        except (ValueError, RuntimeError, BrowserError):
+            result = _error(
+                target, "Couldn’t verify the official page. Nothing submitted."
             )
         print(json.dumps(result), flush=True)
         while browser.is_connected() and context.pages:
@@ -208,11 +254,11 @@ def _worker(target):
 
 def launch_browser(bill: dict, target_mode="hope_portal") -> dict:
     """Launch visible Brave with just the three relevant bill fields. Never send API keys."""
-    if target_mode not in TARGETS:
+    if not allowed_url(TARGETS.get(target_mode, "")):
         raise ValueError("Unknown Detroit review page")
     if not BRAVE.is_file():
         return _error(
-            target_mode, "Brave was not found. Set BRAVE_PATH to its executable."
+            target_mode, "Brave isn’t installed here. Use the direct link instead."
         )
     worker = subprocess.Popen(
         [sys.executable, str(Path(__file__).resolve()), target_mode],
@@ -234,7 +280,7 @@ def launch_browser(bill: dict, target_mode="hope_portal") -> dict:
     if not reply:
         return _error(
             target_mode,
-            "Brave could not open the review page. Open the official link manually.",
+            "Brave couldn’t open the page. Use the direct link.",
         )
     return json.loads(reply)
 

@@ -1,9 +1,9 @@
 # onyourside-detroit
 
 ## Run / test / lint
-- Run: uv run python -m onyourside_detroit   # TODO set the real entry point
-- Test: uv run --with pytest pytest
-- Lint: uvx ruff check . && uvx ruff format --check .
+- Run: source .venv/bin/activate && streamlit run app.py
+- Test: python -m unittest discover -s tests && python -m scripts.demo
+- Lint: ruff check . && ruff format --check .
 
 ## Rules
 - Push only to verified private GitHub repositories. Check the push URL and visibility before pushing. Never bypass safety hooks.

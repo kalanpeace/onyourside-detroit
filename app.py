@@ -146,6 +146,15 @@ def header():
     .st-key-intake [class*="st-key-need_"] button {background:#f7faf9;color:#214951;justify-content:flex-start;border-color:#d2dfdc}
     .st-key-intake [class*="st-key-need_"] button p {font-size:15px}
     .st-key-intake button[kind] {min-height:48px}
+    .stMainBlockContainer:has(.st-key-plan_help) [data-stale="true"] {display:none!important}
+    .st-key-local_help_button button {border:1px solid #8acabe;background:#e4f5ef;color:#00594b}
+    .st-key-local_help_button button p {font-weight:650}
+    .oys-office {border-top:1px solid #d4e3df;padding:15px 0 2px}
+    .oys-office h3 {font-size:20px;margin:0;color:#112f43;line-height:1.2;padding:0}
+    .oys-office .purpose {font-size:14px;font-weight:650;color:#006855;margin-bottom:4px}
+    .oys-office .tel {font-size:22px;color:#006656;font-weight:700;display:inline-block;margin:3px 0}
+    .oys-office .refs {font-size:14px;margin-top:5px;color:#435d68}
+    .oys-office .refs a {color:#135c72}
     .st-key-restart button {margin-left:auto}
     .st-key-nav [data-testid=stHorizontalBlock] {flex-wrap:nowrap}
     .st-key-nav [data-testid=stColumn] {min-width:0}
@@ -187,6 +196,10 @@ def move(page):
 
 
 def back():
+    if state.page == "help":
+        state.page = state.history.pop()
+        state.pop("local_help", None)
+        return
     state.page = state.history.pop()
     if state.page in ("owner", "people", "income"):
         state[state.page] = None
@@ -241,6 +254,130 @@ def select_home(row):
     advance()
 
 
+def help_button():
+    if st.button(
+        "Want more free local help?",
+        icon=":material/volunteer_activism:",
+        key="local_help_button",
+        width="stretch",
+    ):
+        move("help")
+
+
+def help_step():
+    from agent.free_help import HELPLINE, LIMIT, SERVICES, find_help
+    from agent.help_distance import AREAS, ZIP, local_first
+    from agent.help_zip import choose_zip
+
+    title("Free help in Detroit")
+    if "local_help" not in state:
+        status = st.empty()
+        try:
+            with st.spinner("Checking local services…"):
+                state.local_help = find_help(status.info)
+        except (ValueError, OSError, RuntimeError, anthropic.APIError):
+            state.local_help = None
+        finally:
+            status.empty()
+    report = state.local_help
+    if not report:
+        st.warning(
+            "I couldn’t check local contacts right now. Try again or visit the City’s helpline page."
+        )
+        st.link_button("Detroit Housing Resource HelpLine", HELPLINE, width="stretch")
+    else:
+        rows = report["rows"]
+        stamp = datetime.fromisoformat(report["checked"]).strftime(
+            "%b %-d, %Y · %-I:%M %p ET"
+        )
+        st.html(
+            f'<div class="oys-proof"><span>Tavily List · {len(rows)} contacts</span>'
+            f"<span>{report['pages']} official pages checked</span><span>{stamp}</span></div>"
+        )
+        note(
+            "Call first to check who qualifies for free help and whether you need an appointment.",
+            "line",
+        )
+        if not all(check["ok"] for check in report["checks"]):
+            note(
+                "Some searches didn’t finish. Only contacts we could verify are shown.",
+                "hint",
+            )
+
+        bill = (state.get("result") or {}).get("bill") or {}
+        mail = (state.get("mail") or {}).get("reading") or {}
+        source = state.get("source")
+        home = bill or mail or (source if isinstance(source, dict) else {})
+        detected = ZIP.search(home.get("property_address") or "")
+        zip_code = choose_zip(detected[0] if detected else "")
+        ranked = local_first(rows, zip_code, report["geo"])
+        if zip_code:
+            if not report["geo"]["areas"]:
+                note(
+                    "Detroit’s map is unavailable. Matching ZIP codes come first where listed."
+                )
+            elif zip_code not in report["geo"]["areas"]:
+                note(
+                    "I couldn’t match that ZIP to a Detroit neighborhood. Check the digits or use the citywide phone numbers below.",
+                    "hint",
+                )
+            elif any(row["distance"] is not None for row in ranked):
+                note(
+                    f"Near {zip_code} · Closest offices first. Miles are straight-line estimates from the ZIP area center.",
+                    "hint",
+                )
+            else:
+                note(
+                    "No office locations could be mapped. You can still call these Detroit services."
+                )
+        for row in ranked:
+            category, question = SERVICES[row["service"]]
+            phone_number = row["phone"]
+            name = escape(row["name"])
+            location = (
+                f'<div class="oys-line">{escape(row["address"])}</div>'
+                if row["address"]
+                else ""
+            )
+            refs = f'<a target="_blank" rel="noopener noreferrer" href="{escape(row["url"])}">Official listing</a>'
+            if row["conflict"]:
+                street = escape(row["address"].split(", Detroit")[0])
+                location = f'<div class="oys-line">{street}, Detroit</div><div class="oys-note">City records disagree on the ZIP. Call before visiting.</div>'
+            if row["distance"] is not None:
+                category += f" · About {row['distance']:.1f} mi"
+            elif zip_code and not row["address"]:
+                category += " · By phone"
+            if row["source"] != row["url"]:
+                refs += f' · <a target="_blank" rel="noopener noreferrer" href="{escape(row["source"])}">Services</a>'
+            st.html(f"""<article class="oys-office">
+                <div class="purpose">{escape(category)}</div>
+                <h3>{name}</h3>{location}
+                <a class="tel" href="tel:+1{phone_number.replace("-", "")}">{phone_number}</a>
+                <div class="oys-line">“{escape(question)}”</div>
+                <div class="refs">{refs}</div></article>""")
+        with st.expander(
+            "How Tavily and Claude checked these contacts", icon=":material/fact_check:"
+        ):
+            note(
+                f"Tavily searched public sites and read government pages. Claude matched services. The app removed duplicate contacts and checked the phone listings. Up to {LIMIT} matches, checked in {report['seconds']} seconds."
+            )
+            st.markdown(
+                f"[Detroit ZIP areas]({AREAS}) · [Detroit parcel locations](https://services2.arcgis.com/qvkbeam7Wirps6zC/ArcGIS/rest/services/Parcels_Current/FeatureServer/0)"
+            )
+            for check in report["checks"]:
+                details = (
+                    f"{len(check['urls'])} pages" if check["ok"] else "Unavailable"
+                )
+                note(f"Tavily {check['kind']} · {details}", "label")
+                if check["id"]:
+                    st.caption(check["id"])
+            for call in report["claude"]:
+                st.caption(f"{call['model']} · {call['message_id']}")
+    if st.button("Check again", icon=":material/refresh:", width="stretch"):
+        state.pop("local_help", None)
+        st.rerun()
+
+
 def start():
     title("What’s going on?")
     note("Tell me what happened, or just type your Detroit address.", "line")
@@ -276,6 +413,7 @@ def start():
                 wrap=True,
             ):
                 choose(key)
+    help_button()
     st.link_button(
         "See examples and practice uploads",
         "http://localhost:3001/",
@@ -299,6 +437,7 @@ def source_step():
             "Detroit Housing Network",
             DIRECTORY["last_checked"],
         )
+        help_button()
     if st.button(
         "Upload a photo", icon=":material/add_a_photo:", type="primary", width="stretch"
     ):
@@ -1324,6 +1463,7 @@ def ready_step():
 
 PAGES = {
     "start": ("Your question", 0.1, start),
+    "help": ("Free local help", 1.0, help_step),
     "source": ("Your document", 0.24, source_step),
     "photo": ("Your photo", 0.32, photo_step),
     "address": ("Your address", 0.32, address_step),
@@ -1366,11 +1506,18 @@ def main():
             on_click=reset,
             key="restart",
         )
-        st.progress(fraction, text=label)
+        if state.page != "help":
+            st.progress(fraction, text=label)
     with st.container(
-        key="plan_out" if state.page in ("mail", "results", "ready") else "intake"
+        key="plan_help"
+        if state.page == "help"
+        else "plan_out"
+        if state.page in ("mail", "results", "ready")
+        else "intake"
     ):
         render()
+        if state.page in ("mail", "results", "ready"):
+            help_button()
     from agent.hope_monitor import render_monitor
 
     if state.page in ("start", "results", "ready", "mail"):

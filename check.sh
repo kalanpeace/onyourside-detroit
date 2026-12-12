@@ -16,5 +16,6 @@ python -m unittest discover -s tests
 if [ "${1:-}" = "--live" ]; then
     python test_pipeline.py --check-sites
     python -m scripts.check_mail
+    python -m scripts.check_help
     python eval.py
 fi

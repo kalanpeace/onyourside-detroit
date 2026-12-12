@@ -62,7 +62,7 @@ def ask_claude(record, system, content, *, stage, audit=None):
     """Constrain the response to the declared schema. Retry invalid JSON once."""
     client = anthropic.Anthropic(timeout=75, max_retries=1)
     model = os.getenv("CLAUDE_MODEL") or "claude-opus-5-5"
-    fast_stages = {"intake": 512, "vision": 1100, "mail_vision": 1400}
+    fast_stages = {"free_help": 550, "intake": 512, "vision": 1100, "mail_vision": 1400}
     started = monotonic()
     for attempt in range(2):
         response = client.messages.create(

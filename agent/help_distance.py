@@ -4,6 +4,8 @@ import json
 import math
 import re
 from concurrent.futures import ThreadPoolExecutor
+from http.client import IncompleteRead
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
@@ -27,11 +29,26 @@ def _centers(layer, where, fields):
             "returnCentroid": "true",
         }
     )
-    try:
-        with urlopen(f"{layer}/query?{params}", timeout=5) as response:
-            rows = json.load(response).get("features", [])
-        result = {}
-        for item in rows:
+    # A brief city service failure should not leave every office unmapped.
+    # Retry the identical public query once. Never substitute a guessed position.
+    for timeout in (5, 8):
+        try:
+            with urlopen(f"{layer}/query?{params}", timeout=timeout) as response:
+                data = json.load(response)
+            if isinstance(data, dict) and isinstance(data.get("features"), list):
+                return _positions(data["features"])
+        except HTTPError as error:
+            if error.code < 500:
+                return {}
+        except (OSError, IncompleteRead, ValueError):
+            pass
+    return {}
+
+
+def _positions(rows):
+    result = {}
+    for item in rows:
+        try:
             attrs, point = item["attributes"], item.get("centroid")
             if (
                 not point
@@ -39,11 +56,13 @@ def _centers(layer, where, fields):
                 != "true"
             ):
                 continue
-            if 42 < point["y"] < 43 and -84 < point["x"] < -82:
-                result[attrs["zip_code"]] = (point["y"], point["x"])
-        return result
-    except (OSError, ValueError, KeyError, TypeError, AttributeError):
-        return {}
+            code = str(attrs["zip_code"])
+            if ZIP.fullmatch(code) and 42 < point["y"] < 43 and -84 < point["x"] < -82:
+                result[code] = (point["y"], point["x"])
+        except (KeyError, TypeError, AttributeError):
+            # Keep other valid offices if one public record is incomplete.
+            continue
+    return result
 
 
 def _office(address):

@@ -3,7 +3,7 @@
 import unittest
 
 from agent.free_help import HELPLINE, PAGES, _candidates, _verified
-from agent.help_distance import _miles, local_first
+from agent.help_distance import _miles, _positions, local_first
 from agent.research_detroit import official_url
 
 
@@ -46,6 +46,22 @@ class HelpTests(unittest.TestCase):
             choices, [{"record": i, "service": "housing"} for i in range(3)]
         )
         self.assertEqual(len(result), 1)
+
+    def test_invalid_map_record_does_not_erase_valid_positions(self):
+        good = {
+            "attributes": {"zip_code": "48216"},
+            "centroid": {"x": -83.1, "y": 42.3},
+        }
+        bad = {"attributes": {"zip_code": "48202"}, "centroid": {"x": None, "y": 42.3}}
+        self.assertEqual(_positions([good, None, bad, {}]), {"48216": (42.3, -83.1)})
+
+    def test_skip_non_detroit_or_unusable_points(self):
+        outside = {"attributes": {"zip_code": "48216"}, "centroid": {"x": 0, "y": 0}}
+        not_served = {
+            "attributes": {"zip_code": "48201", "has_deliverable_bldg_detroit": False},
+            "centroid": {"x": -83.1, "y": 42.3},
+        }
+        self.assertEqual(_positions([outside, not_served]), {})
 
     def test_straight_line_miles(self):
         self.assertAlmostEqual(_miles((0, 0), (0, 1)), 69.1, places=1)

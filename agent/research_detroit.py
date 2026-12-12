@@ -3,12 +3,13 @@
 import json
 import re
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from urllib.parse import urlsplit
 
 from dotenv import load_dotenv
-from tavily import TavilyClient
+from tavily import TavilyClient, errors
 
 CITY = "https://detroitmi.gov"
 HOPE_URL = (
@@ -78,6 +79,16 @@ QUERIES = (
     "site:detroitmi.gov Detroit property tax assistance PAYS Principal Residence Exemption",
     "Detroit housing foreclosure prevention free legal aid Wayne County",
 )
+# A model may choose the topic, never the query string or household details.
+FOCUS_QUERIES = {
+    "hope": QUERIES[1],
+    "pre": "site:michigan.gov Principal Residence Exemption 18 mills Form 2368 filing dates",
+    "pays": "site:waynecountymi.gov Detroit Pay As You Stay PAYS delinquent property taxes payment plans",
+    "review": "site:detroitmi.gov Detroit Taxpayer Service Center winter property tax bill interest deadline",
+}
+PUBLIC_CACHE = ROOT / "data" / "tavily_last_verified.json"
+MAX_AGE = timedelta(hours=24)
+
 RELEVANT = re.compile(
     r"deadline|20[2-9]\d homeowner|income guidelines|^\| [1-8] \||maximum income|above eight|"
     r"10% exemption|assets|fee is discounted|january 15|occupy|approval|may approve|"
@@ -110,10 +121,25 @@ def _excerpt(content):
     )
 
 
+class _UnreadableTable(ValueError):
+    """The government page was reachable but could not support a safe calculation."""
+
+
 def _has_income_table(text):
-    return "income guidelines" in text.lower() and bool(
-        re.search(r"(?m)^\s*\|\s*1\s*\|\s*\$", text)
-    )
+    section = text.split("\n\n[", 1)[0]
+    if "2026 homeowners property exemption" not in section.lower():
+        return False
+    for number in range(1, 9):
+        row = re.search(rf"^\s*\|\s*{number}\s*\|(.+)$", section, re.MULTILINE)
+        if not row:
+            return False
+        limits = [
+            int(n.replace(",", "")) for n in re.findall(r"\$([0-9][\d,]*)", row[1])
+        ]
+        if len(limits) != 5 or sorted(limits) != limits:
+            return False
+    extra = next((s for s in section.splitlines() if "above eight" in s.lower()), "")
+    return len(re.findall(r"\$\d+,\d{3}[.,]00", extra)) == 5
 
 
 def _audit(response):
@@ -124,10 +150,8 @@ def _audit(response):
     }
 
 
-def research_detroit():
-    """Run all three searches and extract primary sources fresh on each request."""
-    load_dotenv(ROOT / ".env")
-    started = datetime.now(UTC).isoformat()
+def _live(focus, started):
+    queries = (QUERIES[0], FOCUS_QUERIES[focus], QUERIES[2])
     with ThreadPoolExecutor(max_workers=4) as pool:
         extract = pool.submit(
             TavilyClient().extract,
@@ -135,10 +159,10 @@ def research_detroit():
             extract_depth="advanced",
             timeout=15,
         )
-        searches = list(pool.map(_search, QUERIES))
+        searches = list(pool.map(_search, queries))
         pages = extract.result()
 
-    fetched_at = datetime.now(UTC).isoformat()
+    fetched_at = datetime.now(UTC).isoformat(timespec="seconds")
     raw = {
         row["url"]: row["raw_content"]
         for row in pages["results"]
@@ -147,17 +171,15 @@ def research_detroit():
     extracted = list(raw)
     # If a municipal page blocks extraction, use Tavily's raw search document only
     # when it matches that same official URL. Never substitute a model-generated table.
-    if not _has_income_table(raw.get(HOPE_URL, "")):
+    if not _has_income_table(_excerpt(raw.get(HOPE_URL, ""))):
         for row in searches[0]["results"]:
             if row["url"] == HOPE_URL and _has_income_table(
-                row.get("raw_content") or ""
+                _excerpt(row.get("raw_content") or "")
             ):
                 raw[HOPE_URL] = row["raw_content"]
                 break
-    if not _has_income_table(raw.get(HOPE_URL, "")):
-        raise RuntimeError(
-            "We couldn't verify Detroit's live HOPE income table. Please retry."
-        )
+    if not _has_income_table(_excerpt(raw.get(HOPE_URL, ""))):
+        raise _UnreadableTable
 
     contacts = _contacts(raw)
     sources, context = [], []
@@ -206,11 +228,105 @@ def research_detroit():
         "sources": sources,
         "extracted_context": "\n\n".join(context),
         "audit": {
+            "focus": focus,
+            "cached": False,
+            "stale": False,
+            "fallback_reason": None,
             "searched_at": started,
-            "search": [{"query": q, **_audit(r)} for q, r in zip(QUERIES, searches)],
+            "fetched_at": fetched_at,
+            "search": [{"query": q, **_audit(r)} for q, r in zip(queries, searches)],
             "extract": {"urls": extracted, **_audit(pages)},
         },
     }
+
+
+def _previous(focus, started, reason):
+    """Only a genuine prior public retrieval can qualify. Never refresh its clock."""
+    try:
+        saved = json.loads(PUBLIC_CACHE.read_text(encoding="utf-8"))
+        previous = saved["audit"]
+        fetched = previous["fetched_at"]
+        age = datetime.now(UTC) - datetime.fromisoformat(fetched)
+        if (
+            previous["cached"]
+            or not timedelta(0) <= age <= MAX_AGE
+            or not previous["extract"]["request_id"]
+            or not previous["extract"]["count"]
+            or not all(s["request_id"] for s in previous["search"])
+            or len(previous["search"]) != 3
+            or saved["sources"][0]["url"] != HOPE_URL
+            or not all(
+                official_url(s["url"]) and s["fetched_at"] == fetched
+                for s in saved["sources"]
+            )
+            or not _has_income_table(saved["extracted_context"])
+        ):
+            raise ValueError
+        # Do not ascribe any saved request IDs, counts or fresh checks to this attempt.
+        saved["audit"] = {
+            "focus": focus,
+            "source_focus": previous["focus"],
+            "cached": True,
+            "stale": True,
+            "fallback_reason": reason,
+            "searched_at": started,
+            "fetched_at": fetched,
+            "search": [],
+            "extract": {"urls": [], "count": 0, "request_id": None, "seconds": None},
+        }
+        for item in saved["contacts"].values():
+            item.update(stale=True, verified_at_fetch=item["verified"], verified=False)
+        return saved
+    except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError):
+        raise RuntimeError(
+            f"{reason} No verified Detroit guidance from the last 24 hours is available. Please retry."
+        ) from None
+
+
+def research_detroit(*, focus="hope"):
+    """Always try fresh public searches first. The cache never holds household data."""
+    if focus not in FOCUS_QUERIES:
+        raise ValueError("Choose hope, pre, pays or review for the research topic.")
+    load_dotenv(ROOT / ".env")
+    started = datetime.now(UTC).isoformat(timespec="seconds")
+    try:
+        result = _live(focus, started)
+        if not result["audit"]["extract"]["urls"]:
+            raise RuntimeError("No government pages were extracted.")
+        if not _has_income_table(result["extracted_context"]):
+            raise _UnreadableTable
+    except _UnreadableTable:
+        return _previous(
+            focus, started, "Detroit’s live HOPE income table could not be verified."
+        )
+    except (
+        OSError,
+        RuntimeError,
+        ValueError,
+        TypeError,
+        KeyError,
+        errors.TimeoutError,
+        errors.BadRequestError,
+        errors.ForbiddenError,
+        errors.InvalidAPIKeyError,
+        errors.MissingAPIKeyError,
+        errors.UsageLimitExceededError,
+    ):
+        # The SDK raises several unrelated errors. Never copy provider messages or keys.
+        return _previous(
+            focus, started, "The live Tavily lookup could not be completed."
+        )
+
+    try:
+        PUBLIC_CACHE.parent.mkdir(parents=True, exist_ok=True)
+        with NamedTemporaryFile(
+            "w", dir=PUBLIC_CACHE.parent, encoding="utf-8", delete=False
+        ) as tmp:
+            json.dump(result, tmp, ensure_ascii=False)
+        Path(tmp.name).replace(PUBLIC_CACHE)
+    except OSError:
+        pass  # Read-only storage must not discard a successful live run.
+    return result
 
 
 if __name__ == "__main__":
@@ -220,5 +336,6 @@ if __name__ == "__main__":
     destination.write_text(
         json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8"
     )
-    print(f"{len(result['sources'])} live sources saved to {destination}")
+    status = "previously verified" if result["audit"]["cached"] else "live"
+    print(f"{len(result['sources'])} {status} sources saved to {destination}")
     print(json.dumps(result["audit"], indent=2))

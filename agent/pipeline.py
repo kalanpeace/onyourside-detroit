@@ -131,8 +131,18 @@ def analyze(
             )
     stage("Confirmed parcel" if is_address else "Claude Vision", len(trace))
     vision_calls = len(trace)
-    research = research_detroit()
-    stage("Tavily Search + Extract", len(research["audit"]["search"]) + 1)
+    focus = goal
+    if goal == "auto":
+        if is_address:
+            focus = "pre" if bill.get("principal_residence_percent") == 0 else "hope"
+        else:
+            focus = trace[-1]["research_focus"]
+    # A four-value topic label is the only signal the search layer receives.
+    research = research_detroit(focus=focus)
+    if research["audit"]["cached"]:
+        stage("Prior public guidance · live check failed", 0)
+    else:
+        stage("Tavily Search + Extract", len(research["audit"]["search"]) + 1)
     plan = strategize(
         bill,
         household_size,

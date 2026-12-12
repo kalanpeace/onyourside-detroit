@@ -22,7 +22,7 @@ NEEDS = {
     "hope": (
         "I can’t afford my tax bill",
         "home",
-        "HOPE closed Nov 6, 2026. Get forms ready for the next cycle.",
+        "HOPE closed Nov 6, 2026. Prepare for 2027. Ask about payments now.",
     ),
     "pays": (
         "I owe back taxes",
@@ -240,7 +240,7 @@ def address_input():
         on_change=clear_address,
         max_chars=100,
     )
-    note("Try a Detroit home", "label")
+    note("Example home searches", "label")
     examples = st.columns(2)
     for col, street in zip(examples, ("2247 Gladstone St", "6533 E Jefferson Ave")):
         col.button(
@@ -529,7 +529,9 @@ def headline(bill, plan, docs):
         else:
             metric = money(estimate)
             text = f"{tier} HOPE tier · {money(plan['tax_reduction'])} tax relief + {money(plan['fee_reduction'])} off the trash fee"
-        limit = "HOPE closed Nov 6, 2026. Prepare for the next city packet. Your bill hasn’t changed."
+        limit = (
+            "2026 HOPE closed Nov 6. Prepare for 2027. Your current bill is still due."
+        )
         if plan.get("special_condition"):
             limit += " The 10% tier also requires a risk of tax foreclosure or at least a 20% drop in household income from the prior year."
     elif route == "pre":
@@ -670,6 +672,13 @@ def phone(contact):
 def live_receipt(result):
     audit = result["audit"]
     tavily = audit["tavily"]
+    if tavily.get("cached"):
+        st.warning(
+            "Live check failed. Using government guidance last checked "
+            + tavily["fetched_at"][:16].replace("T", " ")
+            + " UTC. Verify before signing."
+        )
+        return
     count = len(tavily["search"])
     pages = len(tavily["extract"]["urls"])
     label = "Bill read" if audit["input"] == "bill" else "Parcel matched"
@@ -727,10 +736,23 @@ def evidence_panel(result):
             "line",
         )
     note("Model · " + audit["claude"][-1]["model"])
-    note("Tavily searched these public terms", "label")
+    tavily = audit["tavily"]
+    if tavily.get("cached"):
+        note(
+            "Previous official sources · "
+            + tavily["fetched_at"][:10]
+            + " · "
+            + tavily["fallback_reason"]
+        )
+    else:
+        note(
+            "Tavily searched these public terms · "
+            + tavily.get("focus", "general").upper(),
+            "label",
+        )
     for query in audit["tavily"]["search"]:
         note(query["query"])
-    note("Government pages checked", "label")
+    note("Official sources with check dates", "label")
     for entry in result["sources"]:
         source_link(
             entry["url"], entry["title"], entry.get("fetched_at", audit["started_at"])
@@ -767,6 +789,10 @@ def results(result, address):
         else:
             note(label + " · Not verified in this check")
     downloads(docs)
+    if route == "hope":
+        note(
+            "Ask the Board of Review for Detroit’s packet. These drafts are only part of it."
+        )
     if route == "pays" and docs:
         note("These are HOPE forms. Ask the county if your approval is on file.")
     with st.expander("Who to call and what to say", icon=":material/call:"):

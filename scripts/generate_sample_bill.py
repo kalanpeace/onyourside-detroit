@@ -1,5 +1,6 @@
 """Draw five fictional Detroit tax notices from known values for repeatable vision tests."""
 
+import json
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -16,61 +17,20 @@ class Notice:
     property_address: str
     parcel_id: str | None
     winter_tax_due: float
-    annual_tax_estimate: float | None = None
-    solid_waste_fee: float | None = None
-    delinquent_balance: float | None = None
-    principal_residence_percent: int | None = None
-    taxable_value: float | None = None
-    due_date: str | None = "2027-01-15"
-    issuer: str = "City of Detroit, Office of the Treasury"
+    annual_tax_estimate: float | None
+    solid_waste_fee: float | None
+    delinquent_balance: float | None
+    principal_residence_percent: int | None
+    taxable_value: float | None
+    due_date: str | None
+    issuer: str
 
 
-# These are fictional printed facts, never API responses. Missing fields remain unknown.
-NOTICES = {
-    "sample_detroit_bill.png": Notice(
-        "Marcus Vance",
-        "14285 Roselawn St, Detroit, MI 48238",
-        "16029412",
-        1180,
-        2450,
-        250,
-        delinquent_balance=640,
-    ),
-    "sample_pre_bill.png": Notice(
-        "Dana Ellis",
-        "100 Example Ave, Detroit, MI 48214",
-        "01000000-01",
-        1350,
-        3200,
-        250,
-        principal_residence_percent=0,
-        taxable_value=65000,
-    ),
-    "sample_winter_only.png": Notice(
-        "Taylor Example",
-        "300 Sample Ave, Detroit, MI 48210",
-        "00002407.",
-        438.27,
-        delinquent_balance=0,
-        principal_residence_percent=100,
-    ),
-    "sample_arrears.png": Notice(
-        "Jordan Demo",
-        "400 Example Blvd, Detroit, MI 48226",
-        "03100405-06",
-        716.25,
-        1820.89,
-        250,
-        delinquent_balance=3905.11,
-    ),
-    "sample_cropped.png": Notice(
-        "Riley Sample",
-        "500 Fictional St, Detroit, MI 48207",
-        None,
-        682.55,
-        due_date=None,
-    ),
-}
+# Only test and demo scripts read these facts. Live calls receive the rendered photo.
+FIXTURES = json.loads(
+    (ROOT / "tests/fixtures/fictional.json").read_text(encoding="utf-8")
+)
+NOTICES = {name: Notice(**case["printed"]) for name, case in FIXTURES["bills"].items()}
 
 
 def font(size, bold):
@@ -92,6 +52,8 @@ def money(amount):
 
 def generate(filename):
     bill = NOTICES[filename]
+    layout = FIXTURES["bills"][filename]
+    year = FIXTURES["bill_year"]
     page = Image.new("RGB", (1360, 1550), "white")
     draw = ImageDraw.Draw(page)
 
@@ -113,9 +75,10 @@ def generate(filename):
         True,
         "#673b00",
     )
-    put(70, 121, "CITY OF DETROIT", 54, True)
-    put(70, 196, "Office of the Treasury", 34, False, TEAL)
-    put(1290, 121, "2026", 56, True, TEAL, True)
+    city, office = bill.issuer.split(", ", 1)
+    put(70, 121, city.upper(), 54, True)
+    put(70, 196, office, 34, False, TEAL)
+    put(1290, 121, year, 56, True, TEAL, True)
     put(1290, 197, "WINTER PROPERTY TAX BILL", 28, True, NAVY, True)
     draw.line((70, 277, 1290, 277), fill=NAVY, width=6)
     put(70, 330, "OWNER OF RECORD", 24, True, TEAL)
@@ -126,11 +89,11 @@ def generate(filename):
     put(70, 475, "PROPERTY ADDRESS", 24, True, TEAL)
     put(70, 518, bill.property_address, 40)
     draw.rectangle((70, 620, 1290, 837), fill="#e8f3f1")
-    put(106, 667, "2026 WINTER TAX DUE", 26, True, TEAL)
+    put(106, 667, f"{year} WINTER TAX DUE", 26, True, TEAL)
     put(106, 727, money(bill.winter_tax_due), 62, True)
     put(1250, 667, "PENALTY-FREE DUE DATE", 26, True, TEAL, True)
     if bill.due_date:
-        pattern = "%m/%d/%Y" if filename == "sample_winter_only.png" else "%B %d, %Y"
+        pattern = "%m/%d/%Y" if layout.get("grayscale") else "%B %d, %Y"
         put(
             1250,
             737,
@@ -148,9 +111,9 @@ def generate(filename):
         "Taxable value": bill.taxable_value,
     }
     rows = [(key, money(val)) for key, val in amounts.items() if val is not None]
-    if filename == "sample_cropped.png":
+    if "cropped_amount" in layout:
         # Only the label will survive the crop. Ground truth for the amount is null.
-        rows.append(("Estimated annual property tax", "$1,456.25"))
+        rows.append(("Estimated annual property tax", money(layout["cropped_amount"])))
     if bill.principal_residence_percent is not None:
         rows.append(
             (
@@ -158,9 +121,9 @@ def generate(filename):
                 f"{bill.principal_residence_percent}%",
             )
         )
-    if filename == "sample_arrears.png":
+    if "mailing_address" in layout:
         rows.reverse()
-        rows.append(("Mailing address", "PO Box 006, Detroit, MI 48226"))
+        rows.append(("Mailing address", layout["mailing_address"]))
     spacing = 313 // max(len(rows), 3)
     for i, (key, value) in enumerate(rows):
         y = 984 + spacing * i
@@ -183,9 +146,9 @@ def generate(filename):
         True,
         TEAL,
     )
-    if filename == "sample_winter_only.png":
+    if layout.get("grayscale"):
         page = page.convert("L")
-    elif filename == "sample_cropped.png":
+    elif "cropped_amount" in layout:
         # Simulate a phone photo that cuts off the parcel and due date.
         page = page.crop((0, 0, 885, 1550)).resize((531, 930), Image.Resampling.LANCZOS)
     output = ROOT / "assets" / filename

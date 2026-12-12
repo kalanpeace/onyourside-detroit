@@ -7,16 +7,10 @@ from dataclasses import asdict
 from datetime import UTC, datetime
 
 from agent.extract_bill import ROOT, Bill, extract_bill
-from scripts.generate_sample_bill import NOTICES, generate
+from scripts.generate_sample_bill import FIXTURES, NOTICES, generate
 
 REPORT = ROOT / "outputs" / "eval_results.md"
-CHECKS = {
-    "sample_detroit_bill.png": "Separate winter, annual, waste and overdue amounts",
-    "sample_pre_bill.png": "Keep 0% PRE, $65,000 taxable value and 01000000-01 distinct",
-    "sample_winter_only.png": "Read the grayscale scan, $0 debt and final parcel dot without inventing annual tax",
-    "sample_arrears.png": "Separate the property from the mailing address and $3,905.11 in arrears from $716.25 due",
-    "sample_cropped.png": "Leave the cropped parcel, date and annual amount unknown",
-}
+CHECKS = {name: case["check"] for name, case in FIXTURES["bills"].items()}
 
 
 def matches(field, expected, actual):
@@ -95,7 +89,7 @@ def evaluate():
         "",
         "From the project root, run `python eval.py` with the dependencies installed and an Anthropic API key in `.env`. This incurs live API usage. Repeated runs may differ.",
         "",
-        "The [fixture definitions](../scripts/generate_sample_bill.py) specify all expected fields. Dates use ISO format. Issuer wording ignores case and punctuation. Other text, parcel punctuation, amounts, percentages and missing values must match exactly.",
+        "The [fixture definitions](../tests/fixtures/fictional.json) specify all expected fields. Dates use ISO format. Issuer wording ignores case and punctuation. Other text, parcel punctuation, amounts, percentages and missing values must match exactly.",
         "",
         "## Live request receipts",
         "",

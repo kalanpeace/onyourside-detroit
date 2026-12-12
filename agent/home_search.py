@@ -71,6 +71,7 @@ _box = st.components.v2.component(
         clear();
         const q=input.value.trim();
         if(!/^\d{1,6}(?:\s+[A-Za-z0-9 .,-]{1,80})?$/.test(q) || q.length<3) return;
+        if(q===data.query && data.homes.length) {showMatches();return;}
         status.textContent='Looking for Detroit homes…';
         input.timer=setTimeout(()=>setTriggerValue('lookup',q),320);
       };
@@ -85,7 +86,7 @@ _box = st.components.v2.component(
         }
         input.setAttribute('aria-activedescendant',list.children[active].id);
       };
-      if(input.value.trim()===data.query && input.dataset.dismissed!==data.query) {
+      function showMatches() {
         clear();
         status.textContent=data.message;
         data.homes.forEach(({label,id},i)=>{
@@ -100,6 +101,7 @@ _box = st.components.v2.component(
         });
         input.setAttribute('aria-expanded',String(data.homes.length>0));
       }
+      if(input.value.trim()===data.query && input.dataset.dismissed!==data.query) showMatches();
     }""",
 )
 
@@ -127,12 +129,14 @@ def question_box(key, *, address_only=False, initial=""):
                     "City records are unavailable. Please try again or upload a photo."
                 )
         state[slot] = (value, results, message)
+        state[slot + "_revision"] = state.get(slot + "_revision", 0) + 1
 
     query, homes, message = state.get(slot, ("", [], ""))
     event = _box(
         key=key,
         data={
             "query": query,
+            "revision": state.get(slot + "_revision", 0),
             "initial": initial,
             "placeholder": "House number and street"
             if address_only

@@ -1,0 +1,208 @@
+{
+  "description": "Fictional printed facts and independent test expectations only. No model responses, taxpayer records or scraped data. Never load in the app.",
+  "bill_year": "2026",
+  "bills": {
+    "sample_detroit_bill.png": {
+      "printed": {
+        "owner_name": "Marcus Vance",
+        "property_address": "14285 Roselawn St, Detroit, MI 48238",
+        "parcel_id": "16029412",
+        "winter_tax_due": 1180,
+        "annual_tax_estimate": 2450,
+        "solid_waste_fee": 250,
+        "delinquent_balance": 640,
+        "principal_residence_percent": null,
+        "taxable_value": null,
+        "due_date": "2027-01-15",
+        "issuer": "City of Detroit, Office of the Treasury"
+      },
+      "check": "Separate winter, annual, waste and overdue amounts"
+    },
+    "sample_pre_bill.png": {
+      "printed": {
+        "owner_name": "Dana Ellis",
+        "property_address": "100 Example Ave, Detroit, MI 48214",
+        "parcel_id": "01000000-01",
+        "winter_tax_due": 1350,
+        "annual_tax_estimate": 3200,
+        "solid_waste_fee": 250,
+        "delinquent_balance": null,
+        "principal_residence_percent": 0,
+        "taxable_value": 65000,
+        "due_date": "2027-01-15",
+        "issuer": "City of Detroit, Office of the Treasury"
+      },
+      "check": "Keep 0% PRE, $65,000 taxable value and 01000000-01 distinct"
+    },
+    "sample_winter_only.png": {
+      "printed": {
+        "owner_name": "Taylor Example",
+        "property_address": "300 Sample Ave, Detroit, MI 48210",
+        "parcel_id": "00002407.",
+        "winter_tax_due": 438.27,
+        "annual_tax_estimate": null,
+        "solid_waste_fee": null,
+        "delinquent_balance": 0,
+        "principal_residence_percent": 100,
+        "taxable_value": null,
+        "due_date": "2027-01-15",
+        "issuer": "City of Detroit, Office of the Treasury"
+      },
+      "check": "Read the grayscale scan, $0 debt and final parcel dot without inventing annual tax",
+      "grayscale": true
+    },
+    "sample_arrears.png": {
+      "printed": {
+        "owner_name": "Jordan Demo",
+        "property_address": "400 Example Blvd, Detroit, MI 48226",
+        "parcel_id": "03100405-06",
+        "winter_tax_due": 716.25,
+        "annual_tax_estimate": 1820.89,
+        "solid_waste_fee": 250,
+        "delinquent_balance": 3905.11,
+        "principal_residence_percent": null,
+        "taxable_value": null,
+        "due_date": "2027-01-15",
+        "issuer": "City of Detroit, Office of the Treasury"
+      },
+      "check": "Separate the property from the mailing address and $3,905.11 in arrears from $716.25 due",
+      "mailing_address": "PO Box 006, Detroit, MI 48226"
+    },
+    "sample_cropped.png": {
+      "printed": {
+        "owner_name": "Riley Sample",
+        "property_address": "500 Fictional St, Detroit, MI 48207",
+        "parcel_id": null,
+        "winter_tax_due": 682.55,
+        "annual_tax_estimate": null,
+        "solid_waste_fee": null,
+        "delinquent_balance": null,
+        "principal_residence_percent": null,
+        "taxable_value": null,
+        "due_date": null,
+        "issuer": "City of Detroit, Office of the Treasury"
+      },
+      "check": "Leave the cropped parcel, date and annual amount unknown",
+      "cropped_amount": 1456.25
+    }
+  },
+  "cases": {
+    "hope": {
+      "file": "sample_detroit_bill.png",
+      "household": {
+        "household_size": 2,
+        "annual_income": 24000,
+        "owns_and_occupies": true
+      },
+      "verify_printed": [
+        "owner_name",
+        "parcel_id",
+        "winter_tax_due",
+        "due_date",
+        "delinquent_balance"
+      ],
+      "expected_plan": {
+        "route": "hope",
+        "hope_exemption_tier": "100%",
+        "estimated_annual_savings_dollars": 2575
+      },
+      "forms": [
+        "5737"
+      ],
+      "receipt": "sample_action_log.json"
+    },
+    "pre": {
+      "file": "sample_pre_bill.png",
+      "household": {
+        "household_size": 1,
+        "annual_income": 65000,
+        "owns_and_occupies": true
+      },
+      "verify_printed": [
+        "owner_name",
+        "parcel_id",
+        "principal_residence_percent",
+        "taxable_value"
+      ],
+      "expected_plan": {
+        "route": "pre",
+        "pre_max": 1170
+      },
+      "forms": [
+        "2368"
+      ],
+      "receipt": "sample_pre_log.json"
+    }
+  },
+  "mail": {
+    "2368": {
+      "file": "sample_mail.png",
+      "bill": "sample_pre_bill.png",
+      "office": "Office of the Assessor",
+      "enclosed": "Enclosed   /   Principal Residence Exemption (PRE) Affidavit",
+      "instructions": "Please review Michigan Form 2368. Contact the assessor if you have questions."
+    },
+    "5737": {
+      "file": "sample_mail_5737.png",
+      "bill": "sample_detroit_bill.png",
+      "office": "Board of Review",
+      "enclosed": "Enclosed   /   HOPE property tax application and affirmation",
+      "instructions": "Please review Michigan Form 5737. Ask the Board of Review about the current packet."
+    },
+    "pays": {
+      "file": "sample_back_tax_notice.png",
+      "bill": "sample_detroit_bill.png",
+      "office": "Wayne County Treasurer",
+      "title": "Notice of unpaid prior-year property taxes",
+      "description": [
+        "Your Detroit property has an unpaid balance from a prior tax year.",
+        "This balance is separate from your current city tax bill."
+      ],
+      "instructions": [
+        "Contact the Wayne County Treasurer to confirm the amount and ask",
+        "about available payment plans. If you have received Detroit HOPE",
+        "approval, ask whether Pay As You Stay (PAYS) applies to your home."
+      ]
+    }
+  },
+  "mail_check": {
+    "kind": "2368",
+    "question": "Recibí una carta de impuestos de Detroit. ¿Puedo subir una foto para entender qué dice?",
+    "goal": "mail",
+    "topic": "pre",
+    "action_date": null,
+    "language": "Spanish"
+  },
+  "expected_pdf_fields": {
+    "5737": {
+      "Petitioner's Name": "Marcus Vance",
+      "Property Parcel Identification Number": "16029412",
+      "Property Address of Principal Residence": "14285 Roselawn St",
+      "Principal Residence City": "Detroit",
+      "Principal Residence State": "MI",
+      "Principle Residence ZIP Code": "48238"
+    },
+    "2368": {
+      "Name": "Dana Ellis",
+      "Property ID Number": "01000000-01",
+      "Street Address": "100 Example Ave, Detroit, MI 48214",
+      "Local Unit": "Detroit",
+      "County": "Wayne",
+      "Check Box2": "/No"
+    }
+  },
+  "required_blank_fields": {
+    "5737": [
+      "Date of certification",
+      "Printed Name for certification",
+      "First income"
+    ],
+    "2368": [
+      "SSN",
+      "SSN1",
+      "Date",
+      "Percentage",
+      "Parcel Number"
+    ]
+  }
+}

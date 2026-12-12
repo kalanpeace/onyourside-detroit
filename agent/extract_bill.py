@@ -32,6 +32,7 @@ class Bill(StrictRecord):
     due_date: str | None
     issuer: str | None
     principal_residence_percent: float | None
+    taxable_value: float | None
 
 
 def parse_json(text, record):
@@ -112,7 +113,8 @@ def extract_bill(path_or_bytes, audit=None):
                 "type": "text",
                 "text": """Transcribe what is printed on this bill, including if explicitly a sample.
 Use null for absent or unreadable fields. Use a number of dollars without currency signs. Never extrapolate annual tax from a seasonal charge. Only give an annual estimate for explicitly annual property TAX excluding fees.
-Preserve parcel punctuation and leading zeros, omit a terminal period. Use situs address, not a mailing address. Name the actual issuer. Include all parts of the printed name. Due date as YYYY-MM-DD for penalty-free winter payment if visible.
+Preserve every parcel character exactly including leading zeros, hyphens and any trailing dot printed as part of the parcel number. Use situs address, not a mailing address. Name the actual issuer. Include all parts of the printed name. Due date as YYYY-MM-DD for penalty-free winter payment if visible.
+taxable_value is only the printed taxable value in dollars (never assessed, SEV, market or the tax itself). Use null when not printed.
 principal_residence_percent is the printed PRE or homestead exemption percent (0 to 100), null when absent. Do not infer it from the tax rate.""",
             },
         ],
@@ -127,6 +129,8 @@ principal_residence_percent is the printed PRE or homestead exemption percent (0
         raise ValueError(
             "Photograph the page showing the property address and parcel ID."
         )
+    if (bill["principal_residence_percent"] or 0) > 100:
+        raise ValueError("Check the percentage visible in the photo and try again.")
     if bill["due_date"]:
         date.fromisoformat(bill["due_date"])
     if any(isinstance(v, float) and v < 0 for v in bill.values()):

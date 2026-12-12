@@ -3,6 +3,7 @@ name = "onyourside-detroit"
 version = "0.1.0"
 requires-python = ">=3.11"
 dependencies = [
+    "pypdfium2==5.15.2",
     "anthropic==2.20.0",
     "tavily-python==0.8.5",
     "streamlit==1.68.0",

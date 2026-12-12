@@ -1,0 +1,18 @@
+[server]
+address = "127.0.0.1"
+port = 3000
+headless = true
+maxUploadSize = 15
+
+[browser]
+serverAddress = "localhost"
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#006d5b"
+textColor = "#112f43"
+backgroundColor = "#f5f4ee"
+secondaryBackgroundColor = "#f3f6f5"
+font = "sans-serif"
+

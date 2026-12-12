@@ -1,0 +1,16 @@
+{
+  "filename": "draft_2368_20261212T191821Z_42xhu36v.pdf",
+  "created_at": "2026-12-12T19:18:21+00:00",
+  "sha256": "f499b1f53539e35a046d9ec57ebabfbf6be409132013e559bcfe880a707f4fe3",
+  "form": "2368",
+  "filled_count": 6,
+  "filled_keys": [
+    "Check Box2",
+    "County",
+    "Local Unit",
+    "Name",
+    "Property ID Number",
+    "Street Address"
+  ],
+  "submitted": false
+}

@@ -4,7 +4,7 @@
 
 Claude Vision returned 40/40 printed values correctly. It left 15/15 absent or unreadable values blank.
 
-Run on 2026-12-12 18:48 UTC with `claude-sonnet-5-5`. The production reader received only the image and its transcription instructions.
+Run on 2026-12-12 19:09 UTC with `claude-opus-5-5`. The production reader received only the image and its transcription instructions.
 
 | Fictional notice | What this tests | Printed | Blank | Result |
 |---|---|---:|---:|---|
@@ -32,8 +32,8 @@ The [fixture definitions](../scripts/generate_sample_bill.py) specify all expect
 
 ## Live request receipts
 
-- `msg_011ChxLCGmpb8S8BmCmYfH4i` · 4.37 s
-- `msg_011ChxLCX34j1L51YsS19B39` · 3.72 s
-- `msg_011ChxLCpdygSVkrjKxTiQKT` · 2.79 s
-- `msg_011ChxLD1BEUsd1XkzmpFr6L` · 2.11 s
-- `msg_011ChxLD9fxjkvLn6WpGvFN6` · 2.03 s
+- `msg_011ChxMjrcGhpozsExb6Ap7f` · 3.7 s
+- `msg_011ChxMk8B9Wz2kKKaGy1NMP` · 3.22 s
+- `msg_011ChxMkPNTFZzA5NXTHMFzL` · 4.1 s
+- `msg_011ChxMkfhxuAsMiVvCXvXri` · 3.72 s
+- `msg_011ChxMkvvFpMmG7DnUtvLPa` · 3.14 s

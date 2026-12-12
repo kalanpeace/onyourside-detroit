@@ -15,4 +15,7 @@ if ! test -f .env && { test -z "${ANTHROPIC_API_KEY:-}" || test -z "${TAVILY_API
   echo 'Add both API keys to .env, then run ./start.sh again.'
   exit 1
 fi
-exec .venv/bin/streamlit run app.py "$@"
+.venv/bin/python -m http.server 3001 --bind 127.0.0.1 --directory demo &
+guide_pid=$!
+trap 'kill "$guide_pid" 2>/dev/null || true' EXIT
+.venv/bin/streamlit run app.py "$@"

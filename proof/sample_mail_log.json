@@ -1,0 +1,266 @@
+{
+  "example": {
+    "fictional": true,
+    "file": "sample_mail.png",
+    "question": "Recibí una carta de impuestos de Detroit. ¿Puedo subir una foto para entender qué dice?"
+  },
+  "route": {
+    "goal": "mail",
+    "street": null,
+    "owner": null,
+    "people": null,
+    "income": null,
+    "follow_up": "Can you upload a clear photo of the letter or bill?"
+  },
+  "reading": {
+    "kind": "2368",
+    "location": "detroit",
+    "summary": "The Detroit assessor's office mailed you a Principal Residence Exemption (PRE) Affidavit, Michigan Form 2368, to review. This form is used to claim a property tax exemption for the home you own and live in as your main residence.",
+    "instructions": [
+      "Review the enclosed Form 2368 and read its instructions before completing it.",
+      "Do not submit the form if the property is not your principal residence or if any disqualifying factors apply.",
+      "If completed, file it with the assessor for the city where the property is located, and contact the assessor with questions."
+    ],
+    "action_date": null,
+    "owner_name": "Dana Ellis",
+    "property_address": "100 Example Ave, Detroit, MI 48214",
+    "parcel_id": "01000000-01"
+  },
+  "plan": {
+    "summary": "The Detroit assessor's office mailed you a Principal Residence Exemption (PRE) Affidavit, Michigan Form 2368, to review. This form is used to claim a property tax exemption for the home you own and live in as your main residence.",
+    "document_checklist": [
+      "Review the enclosed Form 2368 and read its instructions before completing it.",
+      "Do not submit the form if the property is not your principal residence or if any disqualifying factors apply.",
+      "If completed, file it with the assessor for the city where the property is located, and contact the assessor with questions."
+    ],
+    "next_step": "Ask the assessor whether the exemption is already on file and how to file Form 2368.",
+    "phone_script": "I received a Detroit property tax document. Can you tell me what I need to do, where to send it and what deadline applies to my home?"
+  },
+  "spanish": {
+    "summary": "La oficina del tasador de Detroit le envió por correo una Declaración Jurada de Exención de Residencia Principal (PRE), Formulario 2368 de Michigan, para que la revise. Este formulario se usa para solicitar una exención del impuesto sobre la propiedad para la vivienda que usted es dueño y en la que vive como su residencia principal.",
+    "next_step": "Pregunte al tasador si la exención ya está registrada y cómo presentar el Formulario 2368.",
+    "document_checklist": [
+      "Revise el Formulario 2368 adjunto y lea sus instrucciones antes de llenarlo.",
+      "No envíe el formulario si la propiedad no es su residencia principal o si aplica algún factor que lo descalifique.",
+      "Si lo llena, preséntelo ante el tasador de la ciudad donde se encuentra la propiedad, y comuníquese con el tasador si tiene preguntas."
+    ],
+    "phone_script": "Recibí un documento del impuesto sobre la propiedad de Detroit. ¿Me puede decir qué tengo que hacer, a dónde lo tengo que enviar y qué fecha límite aplica para mi casa?"
+  },
+  "confirmed_fields": {
+    "owner_name": "Dana Ellis",
+    "property_address": "100 Example Ave, Detroit, MI 48214",
+    "parcel_id": "01000000-01"
+  },
+  "document": {
+    "form": "2368",
+    "sha256": "f499b1f53539e35a046d9ec57ebabfbf6be409132013e559bcfe880a707f4fe3",
+    "filled_fields": {
+      "Property ID Number": "01000000-01",
+      "Check Box2": "/No",
+      "County": "Wayne",
+      "Street Address": "100 Example Ave, Detroit, MI 48214",
+      "Name": "Dana Ellis",
+      "Local Unit": "Detroit"
+    },
+    "verified_blank": [
+      "SSN",
+      "SSN1",
+      "Date",
+      "Percentage",
+      "Parcel Number"
+    ],
+    "signature_lines_unchanged": true
+  },
+  "filing_checks": {
+    "pre": {
+      "page": true,
+      "email": true
+    },
+    "hope": {
+      "page": true,
+      "email": true
+    },
+    "pays": {
+      "page": true,
+      "email": true
+    },
+    "review": {
+      "page": true,
+      "email": false
+    }
+  },
+  "sources": [
+    {
+      "title": "Detroit • HOPE income limits, application and tax deadlines",
+      "url": "https://detroitmi.gov/government/mayors-office/chief-financial-officer/homeowners-property-exemption-hope",
+      "fetched_at": "2026-12-12T19:06:58+00:00"
+    },
+    {
+      "title": "Detroit • Wayne County Pay As You Stay (PAYS)",
+      "url": "https://detroitmi.gov/news/behind-detroit-property-taxes-hope-and-pays-may-help-you-keep-your-home",
+      "fetched_at": "2026-12-12T19:06:58+00:00"
+    },
+    {
+      "title": "Michigan Treasury • Principal Residence Exemption and 18 mills",
+      "url": "https://www.michigan.gov/taxes/property/principal",
+      "fetched_at": "2026-12-12T19:06:58+00:00"
+    },
+    {
+      "title": "Detroit • Board of Review and disabled veterans Form 5107",
+      "url": "https://detroitmi.gov/node/80326",
+      "fetched_at": "2026-12-12T19:06:58+00:00"
+    },
+    {
+      "title": "Wayne County • Payment plans",
+      "url": "https://www.waynecountymi.gov/Government/Elected-Officials/Treasurer/Payment-Plans",
+      "fetched_at": "2026-12-12T19:06:58+00:00"
+    },
+    {
+      "title": "Michigan Treasury • Principal Residence Exemption forms",
+      "url": "https://www.michigan.gov/en/taxes/property/forms/instructions/principal-residence-exemption-forms",
+      "fetched_at": "2026-12-12T19:06:58+00:00"
+    },
+    {
+      "title": "Detroit Housing Network • Contact information",
+      "url": "https://detroitmi.gov/departments/housing-and-revitalization-department/detroit-housing-resource-helpline",
+      "fetched_at": "2026-12-12T19:06:58+00:00"
+    },
+    {
+      "title": "Detroit Office of the Assessor • Contact information",
+      "url": "https://detroitmi.gov/departments/office-chief-financial-officer/ocfo-divisions/office-assessor",
+      "fetched_at": "2026-12-12T19:06:58+00:00"
+    },
+    {
+      "title": "Detroit Taxpayer Service Center • Contact information",
+      "url": "https://detroitmi.gov/departments/office-chief-financial-officer/detroit-taxpayer-service-center-dtsc",
+      "fetched_at": "2026-12-12T19:06:58+00:00"
+    },
+    {
+      "title": "Detroit Board of Review • Contact information",
+      "url": "https://detroitmi.gov/government/boards/property-assessment-board-review",
+      "fetched_at": "2026-12-12T19:06:58+00:00"
+    },
+    {
+      "title": "United Community Housing Coalition • Contact information",
+      "url": "https://detroitmi.gov/departments/detroit-health-department/programs-and-services/sisterfriends-detroit/resources-and-services",
+      "fetched_at": "2026-12-12T19:06:58+00:00"
+    },
+    {
+      "title": "Michigan 211 • Contact information",
+      "url": "https://www.michigan.gov/en/mdhhs/assistance-programs/housing-and-homeless-services",
+      "fetched_at": "2026-12-12T19:06:58+00:00"
+    },
+    {
+      "title": "How to file Form 2368",
+      "url": "https://detroitmi.gov/departments/office-chief-financial-officer/ocfo-divisions/office-assessor/office-assessor-faqs",
+      "fetched_at": "2026-12-12T19:06:58+00:00"
+    },
+    {
+      "title": "Detroit • Assessor contact for Form 2368",
+      "url": "https://detroitmi.gov/sites/detroitmi.localhost/files/2026-01/PRE%20Adjustment%20Documentation%20Letter%2825%29.pdf",
+      "fetched_at": "2026-12-12T19:06:58+00:00"
+    },
+    {
+      "title": "Wayne County payment and plan options",
+      "url": "https://www.waynecountymi.gov/Government/Elected-Officials/Treasurer/Making-A-Tax-Payment",
+      "fetched_at": "2026-12-12T19:06:58+00:00"
+    },
+    {
+      "title": "Detroit property tax payments",
+      "url": "https://detroitmi.gov/departments/office-chief-financial-officer/ocfo-divisions/office-treasury/paydetroit365-pay-property-tax",
+      "fetched_at": "2026-12-12T19:06:58+00:00"
+    },
+    {
+      "title": "2368 Principal Residence Exemption (PRE) Affidavit",
+      "url": "https://www.michigan.gov/-/media/Project/Websites/taxes/Forms/Local-Government/2368.pdf?rev=f16a22e781d6450899276d78b63e446f",
+      "fetched_at": "2026-12-12T19:06:58+00:00"
+    },
+    {
+      "title": "Show Cause Information - Wayne County, Michigan",
+      "url": "https://www.waynecountymi.gov/Government/Elected-Officials/Treasurer/Property-Tax-Information/Show-Cause-Information?lang_update=639298488875308424",
+      "fetched_at": "2026-12-12T19:06:58+00:00"
+    }
+  ],
+  "audit": {
+    "started_at": "2026-12-12T19:06:52.120579+00:00",
+    "finished_at": "2026-12-12T19:07:02.492625+00:00",
+    "claude": [
+      {
+        "stage": "intake",
+        "model": "claude-opus-5-5",
+        "message_id": "msg_011ChxMaWLcs6HC6djKNXdya",
+        "input_tokens": 1183,
+        "output_tokens": 31,
+        "seconds": 1.31
+      },
+      {
+        "stage": "mail_vision",
+        "model": "claude-opus-5-5",
+        "message_id": "msg_011ChxMafz3zB8WnpVqBEqhe",
+        "input_tokens": 4434,
+        "output_tokens": 253,
+        "seconds": 4.5
+      },
+      {
+        "stage": "translation",
+        "model": "claude-opus-5-5",
+        "message_id": "msg_011ChxMazNqrjMNCCM9RH2mU",
+        "input_tokens": 754,
+        "output_tokens": 405,
+        "seconds": 3.77
+      }
+    ],
+    "tavily": {
+      "focus": "pre",
+      "cached": false,
+      "stale": false,
+      "fallback_reason": null,
+      "searched_at": "2026-12-12T19:06:58+00:00",
+      "fetched_at": "2026-12-12T19:06:58+00:00",
+      "search": [
+        {
+          "query": "site:detroitmi.gov Homeowners Property Exemption HOPE income guidelines 2026 2027",
+          "request_id": "f028b04f-3afd-47db-9925-b84e143737d0",
+          "count": 4,
+          "seconds": 0.01
+        },
+        {
+          "query": "site:michigan.gov Principal Residence Exemption 18 mills Form 2368 filing dates",
+          "request_id": "8b1a265d-3559-418f-aa87-446cc27ed72b",
+          "count": 4,
+          "seconds": 0.01
+        },
+        {
+          "query": "Detroit housing foreclosure prevention free legal aid Wayne County",
+          "request_id": "215ed682-fd6f-4fd2-bba3-83b5b2ebf765",
+          "count": 4,
+          "seconds": 0.01
+        }
+      ],
+      "extract": {
+        "urls": [
+          "https://detroitmi.gov/government/mayors-office/chief-financial-officer/homeowners-property-exemption-hope",
+          "https://detroitmi.gov/news/behind-detroit-property-taxes-hope-and-pays-may-help-you-keep-your-home",
+          "https://www.michigan.gov/taxes/property/principal",
+          "https://detroitmi.gov/node/80326",
+          "https://www.waynecountymi.gov/Government/Elected-Officials/Treasurer/Payment-Plans",
+          "https://www.michigan.gov/en/taxes/property/forms/instructions/principal-residence-exemption-forms",
+          "https://detroitmi.gov/departments/housing-and-revitalization-department/detroit-housing-resource-helpline",
+          "https://detroitmi.gov/departments/office-chief-financial-officer/ocfo-divisions/office-assessor",
+          "https://detroitmi.gov/departments/office-chief-financial-officer/detroit-taxpayer-service-center-dtsc",
+          "https://detroitmi.gov/government/boards/property-assessment-board-review",
+          "https://detroitmi.gov/departments/detroit-health-department/programs-and-services/sisterfriends-detroit/resources-and-services",
+          "https://www.michigan.gov/en/mdhhs/assistance-programs/housing-and-homeless-services",
+          "https://detroitmi.gov/departments/office-chief-financial-officer/ocfo-divisions/office-assessor/office-assessor-faqs",
+          "https://detroitmi.gov/sites/detroitmi.localhost/files/2026-01/PRE%20Adjustment%20Documentation%20Letter%2825%29.pdf",
+          "https://www.waynecountymi.gov/Government/Elected-Officials/Treasurer/Making-A-Tax-Payment",
+          "https://detroitmi.gov/departments/office-chief-financial-officer/ocfo-divisions/office-treasury/paydetroit365-pay-property-tax"
+        ],
+        "request_id": "07906c92-317f-484c-adb7-c8f957e81c7a",
+        "count": 16,
+        "seconds": 0.03
+      }
+    },
+    "submitted": false
+  }
+}

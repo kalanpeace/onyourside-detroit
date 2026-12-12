@@ -1,8 +1,16 @@
 # Which Detroit tax problem do I have?
 
-**If you have a foreclosure notice, call Wayne County at 313-224-5990 now.** Ask for your parcel’s next deadline. [United Community Housing Coalition](https://michiganlegalhelp.org/find-lawyer/united-community-housing-coalition) offers free legal help to eligible households. Call 313-963-3310 for intake.
+These examples use fictional Detroit households and public guidance checked on December 12, 2026. Check your address, parcel number and any dates against your original paperwork.
 
-These are fictional examples using information checked on December 12, 2026. Start with the property address, parcel number and due date on your own bill. Compare them with what the app read before using a draft.
+## “Detroit sent me a form. What am I supposed to do?”
+
+Type a question like “Can you explain the letter I received?” to start. To have Claude read the actual page, photograph its heading, all four corners and any form number. Cover Social Security numbers, bank details and signatures first. You can practice with [Dana’s fictional mailing](assets/sample_mail.png).
+
+Claude explains what the page says and lists the next steps. You can read the explanation in **Spanish, Bengali or Arabic**. Check the original for exact wording and dates. A form’s revision date is not a deadline.
+
+If the photo shows a recognized Michigan **Form 2368** or **Form 5737**, you can choose to prepare an editable draft. Compare the owner name, property address and parcel number with your records. Correct missing or unclear details before creating the PDF. The app leaves declarations, signature and date lines for you. Nothing is filed.
+
+For Dana’s Form 2368, the first question for Detroit’s assessor is “Is my principal residence exemption already on file?”
 
 ## “I can’t find my bill.”
 
@@ -24,13 +32,15 @@ Marcus owns and lives in his home. His two-person household earns $24,000. That 
 
 The estimate excludes the winter installment and old debt. **The 2026 deadline passed on November 6.** Next year’s rules may change. The Board of Review checks a $12,000 household asset limit and decides whether to approve relief.
 
-Prepare [Forms 5737 and 5739](https://www.michigan.gov/treasury/local/stc/poverty-exemption-forms-and-policy-related-to-pa-253-of-2020). Gather photo IDs, proof of ownership, income records for everyone and applicable tax returns. Complete missing answers yourself, including individual income sources. Review each statement before signing.
+Ask Detroit’s Board of Review for the next city application packet. **Form 5737** now includes the ownership and occupancy affirmation in Part 3. If an older checklist mentions Form 5739, see [Michigan Treasury’s update on page 4](https://www.michigan.gov/treasury/-/media/Project/Websites/treasury/STC/Bulletins/2026/Bulletin-18-of-2026---Boards-of-Review.pdf#page=4).
+
+Gather photo IDs, proof of ownership, income records for everyone and applicable tax returns. Complete missing answers yourself, including each source of income. Review each statement before signing.
 
 ## “What about the $640 in back taxes?”
 
 Call [Wayne County](https://www.waynecountymi.gov/Government/Elected-Officials/Treasurer/Payment-Plans) at **313-224-5990**. Ask, “Do you have a HOPE approval on file for my parcel? Can I use Pay As You Stay or another payment plan?”
 
-[Detroit explains](https://detroitmi.gov/news/behind-detroit-property-taxes-hope-and-pays-may-help-you-keep-your-home) that HOPE approval plus back taxes triggers PAYS consideration. The county decides the amount. Ask [Wayne Metro](https://www.waynemetro.org/propertytax/) about help with a remaining balance after PAYS. Keep following existing payment agreements.
+[Detroit explains](https://detroitmi.gov/news/behind-detroit-property-taxes-hope-and-pays-may-help-you-keep-your-home) that HOPE approval plus back taxes triggers PAYS consideration. The county decides the amount. Ask whether the [Detroit Tax Relief Fund](https://detroitmi.gov/government/mayors-office/chief-financial-officer/homeowners-property-exemption-hope) could help with a remaining balance after PAYS. Keep following existing payment agreements.
 
 ## “I live here. Why does my bill show PRE 0%?”
 
@@ -40,7 +50,7 @@ The app prepares [Form 2368](https://www.michigan.gov/taxes/property/forms/instr
 
 ## “Can someone help me fill this out?”
 
-Call [Detroit Housing Network](https://detroithousingnetwork.org/hope/) at **866-313-2520**, option **3**. Ask about the next HOPE packet and filing dates. The [appointment calendar](https://detroithousingnetwork.my.site.com/DetroitHOPE/s/) lists **January 4, 2027** for scheduling. Check the filing window separately.
+Call [Detroit Housing Resource HelpLine](https://detroitmi.gov/departments/housing-and-revitalization-department/detroit-housing-resource-helpline) at **866-313-2520**, option **3**. Ask about the next HOPE packet and filing dates. The [appointment calendar](https://detroithousingnetwork.my.site.com/DetroitHOPE/s/) lists **January 4, 2027** for scheduling. Check the filing window separately.
 
 Brave highlights the relevant page. If no applicant fields are available, use the private reference tab to check your details. Nothing is booked or submitted.
 

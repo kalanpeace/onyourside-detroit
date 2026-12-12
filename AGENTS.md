@@ -1,9 +1,9 @@
 # onyourside-detroit
 
 ## Run / test / lint
-- Run: source .venv/bin/activate && streamlit run app.py
-- Test: python -m unittest discover -s tests && python test_pipeline.py
-- Lint: ruff check . && ruff format --check .
+- Run: ./start.sh for localhost:3000 and the local walkthrough on port 3001
+- Test: ./check.sh for offline checks, ./check.sh --live for paid API checks and Brave
+- Lint: pip install -r requirements-dev.txt && ruff check . && ruff format --check .
 
 ## Rules
 - Push only to verified private GitHub repositories. Check the push URL and visibility before pushing. Never bypass safety hooks.

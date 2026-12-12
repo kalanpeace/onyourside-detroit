@@ -1,12 +1,26 @@
 # OnYourSide Detroit
 
-**Photograph a tax letter, ask a question or look up a Detroit home.** Claude Opus 5.5 explains the document. Tavily checks official guidance. The homeowner gets next steps, a call script and, when appropriate, an editable Michigan form.
+**City Hall Decoded · Detroit, Michigan**
+
+OnYourSide Detroit turns a confusing property tax letter into a plan, an editable Michigan form and a phone call the homeowner knows how to make. Claude Opus 5.5 reads the paperwork. Tavily checks government guidance and finds local help.
 
 [Detroit approved more than 15,000 homeowners for HOPE in 2025](https://detroitmi.gov/news/city-starts-outreach-earlier-year-connecting-qualified-homeowners-hope-property-tax-exemption). The app separates current tax, county debt and a missing school tax exemption so residents know which office to call.
 
 ![Demo of a fictional homeowner reviewing a plan, a draft and official guidance](demo.gif)
 
 [App screenshot](proof/app.png) · [Homeowner plan](proof/plan.png) · [Eight resident questions](USE_CASES.md) · [Live evaluation](proof/eval_results.md) · [Creation receipt](proof/creation_2368.json) · [PDF from that exact download](proof/download_2368.pdf)
+
+## Try the live help search
+
+Choose **Want more free local help?** on the first screen or after preparing a form. Type `48219`, then `48216`. The fifth digit reorders mapped offices without another paid search. **Back** returns to the same draft.
+
+| What to check | How to verify it |
+| --- | --- |
+| [Tavily List workflow](agent/free_help.py) | Three Search calls plus Extract gather public pages. Python checks each phone in its listing. Claude selects supported services. Duplicate names and phone numbers are removed. |
+| [Live run receipt](proof/local_help_check.json) | Five contacts from 14 distinct pages, with request IDs. Two offices had map locations. Other contacts remain available by phone. The full provider list stays out of Git. |
+| [Local ZIP ranking](agent/help_distance.py) | The app uses [Detroit ZIP area centers](https://services2.arcgis.com/qvkbeam7Wirps6zC/ArcGIS/rest/services/City_of_Detroit_Zip_Code_Tabulation_Areas/FeatureServer/0) and public office parcels. It shows straight-line estimates and flags conflicting ZIPs. All 34 returned areas passed the ordering check. |
+
+The directory shows up to six matches. Call first to confirm eligibility, cost and appointment availability. The ZIP field only sorts the results on this computer. Open **How Tavily and Claude checked these contacts** for the run details.
 
 ## Verify a real form update
 
@@ -45,6 +59,8 @@ The launcher also serves the [13-case walkthrough](demo/index.html) at [localhos
 
 ## How it works
 
+The [Streamlit app](app.py) calls the modules below. [Tavily List](https://github.com/tavily-ai/skills/blob/main/skills/tasks/tavily-list/SKILL.md) and Monitor are workflows built with Tavily Search and Extract. The monitor uses Extract with a local comparison and runs while the app is open.
+
 1. [Claude](agent/extract_bill.py) reads bills, [routes questions](agent/intake.py), [explains mail](agent/mail.py) and selects a public research topic. [Python checks](agent/strategize.py) income tiers and savings. Residents can translate explanations into Spanish, Arabic or Bengali, print a visit checklist or save a bill reminder.
 2. [Tavily Search and Extract](agent/research_detroit.py) run three searches and check pages on Detroit, Wayne County and Michigan government domains. Only public topics go to Tavily. If a lookup fails, the app labels any previously verified guidance used within 24 hours. [Tavily Monitor](agent/hope_monitor.py) compares the official HOPE page with a local snapshot. Choose **Check for changes** or opt into daily checks while the tab stays open.
 3. [Local PDF preparation](agent/pipeline.py) reads the saved fields back and checks the official pages. The receipt lists the timestamp, filename, verified fields, SHA-256 and submission status. Michigan [folded Form 5739 into Form 5737](https://www.michigan.gov/treasury/-/media/Project/Websites/treasury/STC/Bulletins/2026/Bulletin-18-of-2026---Boards-of-Review.pdf#page=4). The app drafts [5737](https://www.michigan.gov/treasury/local/stc/poverty-exemption-forms-and-policy-related-to-pa-253-of-2020) or [2368](https://www.michigan.gov/en/taxes/property/forms/instructions/principal-residence-exemption-forms), leaving signatures and sensitive declarations blank.
@@ -62,7 +78,8 @@ The launcher also serves the [13-case walkthrough](demo/index.html) at [localhos
 ```sh
 uv pip install --python .venv/bin/python -r requirements-dev.txt
 ./check.sh          # Offline lint, formatting and unit tests
-./check.sh --live   # Also run live bills, headless Brave, mail and evaluation
+./check.sh --live   # Also run live bills, headless Brave, mail, help and evaluation
+.venv/bin/python -m scripts.check_help   # Only the live help and ZIP checks
 ```
 
 Live checks use API credits. The GIF shortens wait times. The forms in the live evaluation and the separate browser download were created in different sessions. For the browser recording, compare `shasum -a 256 proof/download_2368.pdf` with the SHA-256 in `proof/creation_2368.json`.

@@ -1,0 +1,46 @@
+{
+  "checked": "2026-12-12T14:41:29-05:00",
+  "seconds": 2.6,
+  "contacts": 5,
+  "services": [
+    "application",
+    "foreclosure",
+    "housing",
+    "legal"
+  ],
+  "pages": 14,
+  "zip_areas_tested": 34,
+  "offices_mapped": 2,
+  "tavily": [
+    {
+      "kind": "Extract",
+      "request_id": "7545f079-07b0-4914-b0c9-6267c77438db",
+      "pages": 4
+    },
+    {
+      "kind": "Search",
+      "request_id": "7025b4fc-a510-4a5d-9d8a-de1acf4b924e",
+      "pages": 3
+    },
+    {
+      "kind": "Search",
+      "request_id": "00d5c133-da57-45e5-bd96-4b755cd0c715",
+      "pages": 4
+    },
+    {
+      "kind": "Search",
+      "request_id": "75614e68-d460-4307-8d04-aaec39b4d5ef",
+      "pages": 4
+    }
+  ],
+  "claude": [
+    {
+      "stage": "free_help",
+      "model": "claude-opus-5-5",
+      "message_id": "msg_011ChxQDT7ukr4fXZe7St3mD",
+      "input_tokens": 755,
+      "output_tokens": 82,
+      "seconds": 2.2
+    }
+  ]
+}

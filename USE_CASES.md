@@ -50,6 +50,8 @@ The app prepares [Form 2368](https://www.michigan.gov/taxes/property/forms/instr
 
 ## “Can someone help me fill this out?”
 
+Choose **Want more free local help?** No bill is needed. You’ll see official listings, tap-to-call numbers and a question to ask each office. Enter five ZIP digits to put nearby offices first. The miles are estimates from the middle of the ZIP area. Call before traveling. **Back** takes you to your previous screen.
+
 Call [Detroit Housing Resource HelpLine](https://detroitmi.gov/departments/housing-and-revitalization-department/detroit-housing-resource-helpline) at **866-313-2520**, option **3**. Ask about the next HOPE packet and filing dates. The [appointment calendar](https://detroithousingnetwork.my.site.com/DetroitHOPE/s/) lists **January 4, 2027** for scheduling. Check the filing window separately.
 
 Brave highlights the relevant page. If no applicant fields are available, use the private reference tab to check your details. Nothing is booked or submitted.

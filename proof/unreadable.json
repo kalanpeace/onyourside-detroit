@@ -1,0 +1,30 @@
+{
+  "input": "Blank synthetic photo",
+  "claude": [
+    {
+      "stage": "vision",
+      "model": "claude-opus-5-5",
+      "message_id": "msg_011ChxLniu9KbYRLrkY1tQUd",
+      "input_tokens": 3526,
+      "output_tokens": 254,
+      "seconds": 2.63,
+      "field_status": {
+        "owner_name": "missing",
+        "property_address": "missing",
+        "parcel_id": "missing",
+        "winter_tax_due": "missing",
+        "annual_tax_estimate": "missing",
+        "solid_waste_fee": "missing",
+        "delinquent_balance": "missing",
+        "due_date": "missing",
+        "issuer": "missing",
+        "principal_residence_percent": "missing",
+        "taxable_value": "missing"
+      },
+      "research_focus": "review"
+    }
+  ],
+  "handled_error": "We couldn't read the bill clearly. Retake the whole page in good light, with the city heading in focus.",
+  "forms": [],
+  "submitted": false
+}
